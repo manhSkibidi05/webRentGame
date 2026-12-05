@@ -43,6 +43,7 @@
         <ul>
             <li><a href="index.php?page_layout=trangChu.php">Trang chủ</a></li>
             <li><a href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
+            <li><a href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
         </ul>
     </nav>
     <?php 
@@ -54,6 +55,21 @@
                 case 'taiKhoan.php':
                     include './taiKhoan/index.php';
                     break;
+            // trò chơi
+                case 'troChoi.php':
+                    include './troChoi/index.php';
+                    break;
+                case 'themTroChoi.php':
+                    include './troChoi/themTC.php';
+                    break;
+                case 'suaTroChoi.php':
+                    include './troChoi/suaTC.php';
+                    break;
+                case 'xoaTroChoi.php':
+                    include './troChoi/xoaTC.php';
+                    break;
+                
+
                 default:
                     include 'trangChu.php';
             }
