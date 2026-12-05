@@ -1,6 +1,6 @@
 <?php
     session_start();
-    include 'connect.php';
+    include '../config/connect.php';
 
     $message = '';
     $messageType = '';
@@ -9,8 +9,8 @@
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        $sql = "SELECT id, ten_dang_nhap FROM nguoi_dung
-                WHERE ten_dang_nhap = ? AND mat_khau = ?";
+        $sql = "SELECT id, user_name , vai_tro FROM nguoi_dung
+                WHERE user_name = ? AND mat_khau = ?";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param('ss', $username, $password);
         $stmt->execute();
@@ -18,8 +18,13 @@
 
         if ($result && $result->num_rows > 0) {
             $user = $result->fetch_assoc();
-            $_SESSION['username'] = $user['ten_dang_nhap'];
-            header ("Location: index.php");
+            $_SESSION['username'] = $user['user_name'];
+            $_SESSION['role'] = $user['vai_tro'];
+            if ($_SESSION['role'] === 'admin') {
+                header("Location: ../admin/index.php");
+            } else {
+                header("Location: ../index.php");
+            }
             exit();
         } else {
             $message = 'Đăng nhập thất bại';
@@ -85,9 +90,18 @@
             color: #721c24;
             background-color: #f8d7da;
         }
+        a.btn-register {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
     </style>
     <link rel="stylesheet" href="admin.css">
-    <title>Document</title>
+    <title>Đăng nhập</title>
 </head>
 <body>
     <h2>Đăng nhập</h2>
@@ -96,7 +110,8 @@
         <input type="text" id="username" name="username"  required><br><br>
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required><br><br>
-        <input type="submit" value="Login">
+        <input type="submit" value="Đăng nhập">
+        <a class="btn-register" href="dangKy.php">Đăng ký tài khoản</a>
     </form>
     <?php if ($message !== ''): ?>
         <div class="message <?= htmlspecialchars($messageType) ?>">
