@@ -1,6 +1,11 @@
 <?php
     session_start();
     include '../config/connect.php';
+
+    if (!isset($_SESSION['username'])) {
+        header("Location: ../auth/dangNhap.php");
+        exit();
+    }
 ?>
 <!DOCTYPE html>
 <html lang="en">
