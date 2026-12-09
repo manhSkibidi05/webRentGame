@@ -4,56 +4,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        *{
+        body {
             margin: 0;
-            padding: 0;
-            box-sizing: border-box; 
+            background: #f8fafc;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
         }
         div{
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
         }
-        
-        a.btn{
+        h1 {
+            font-size: 26px;
+        }
+        a.btn {
             display: inline-block;
-            padding: 10px 20px;
-            background-color: #4CAF50;
-            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
             text-decoration: none;
-            border-radius: 4px;
         }
-        a.btn-update{
+        a.btn-update,
+        a.btn-delete {
             display: inline-block;
-            padding: 5px 10px;
-            background-color: #2196F3;
-            color: white;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: #f3f4f6;
+            color: #374151;
             text-decoration: none;
-            border-radius: 4px;
         }
-        a.btn-delete{
-            display: inline-block;
-            padding: 5px 10px;
-            background-color: #f44336;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
+        a.btn-update:hover {
+            background: #6ee68c;
+            color : #fff;
         }
-        a:hover{
+        a.btn-delete:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+        a:hover {
             opacity: 0.8;
         }
         table {
-            width: 80%;
-            margin: 20px auto;
+            width: calc(100% - 48px);
+            max-width: 1200px;
+            margin: 0 auto 32px;
             border-collapse: collapse;
+            background: #fff;
         }
         th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
             text-align: left;
         }
         th {
-            background-color: #f2f2f2;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        td img {
+            max-width: 100px;
+            height: auto;
+            border-radius: 6px;
+        }
+        @media (max-width: 700px) {
+            div {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+            }
         }
     </style>
     <title>Document</title>
@@ -65,7 +91,6 @@
     </div>
     <table>
         <tr>
-            <th>ID</th>
             <th>Thể loại</th>
             <th>Game Name</th>
             <th>Ảnh bìa</th>
@@ -91,7 +116,6 @@
                     while($row = $result->fetch_assoc()) {
             ?>
             <tr>
-                <td><?php echo $row['id']; ?></td>
                 <td><?php echo $row['ten_the_loai']; ?></td>
                 <td><?php echo $row['ten_tro_choi']; ?></td>
                 <td><img src="<?php echo $row['anh_bia'] ?>" width="150"></td>
