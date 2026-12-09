@@ -13,32 +13,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        *{
+        body {
             margin: 0;
-            padding: 0;
-            box-sizing: border-box; 
+            background: #f8fafc;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
         }
         nav {
-            background-color: #333;
-            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 24px;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
         }
         nav ul {
-            list-style-type: none;
+            display: flex;
+            gap: 8px;
             margin: 0;
-            padding: 10px;
+            padding: 0;
+            list-style: none;
         }
-        nav ul li {
-            float: left;
-        }
-        nav ul li a {
+        nav a {
             display: block;
-            color: white;
-            text-align: center;
-            padding: 14px 16px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: #374151;
             text-decoration: none;
         }
-        nav ul li a:hover {
-            background-color: #111;
+        nav a:hover {
+            background: #f3f4f6;
+        }
+        nav a.btn-logout:hover {
+            background: #ef4444;
+            color : #fff;
+        }
+        nav > a {
+            border: 1px solid #e5e7eb;
+        }
+
+        @media (max-width: 520px) {
+            nav {
+                padding: 8px 12px;
+            }
+            nav ul {
+                gap: 0;
+            }
+            nav a {
+                padding: 10px 8px;
+            }
         }
     </style>
     <title>Quản trị Game</title>
@@ -50,6 +73,7 @@
             <li><a href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
             <li><a href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
         </ul>
+        <a class="btn-logout" href="../auth/dangXuat.php">Đăng xuất</a>
     </nav>
     <?php 
         if(isset($_GET['page_layout'])) {
@@ -57,10 +81,11 @@
                 case 'trangChu.php':
                     include 'trangChu.php';
                     break;
+                // tài khoản
                 case 'taiKhoan.php':
                     include './taiKhoan/index.php';
                     break;
-            // trò chơi
+                // trò chơi
                 case 'troChoi.php':
                     include './troChoi/index.php';
                     break;
@@ -72,9 +97,7 @@
                     break;
                 case 'xoaTroChoi.php':
                     include './troChoi/xoaTC.php';
-                    break;
-                
-
+                    break;          
                 default:
                     include 'trangChu.php';
             }
