@@ -85,6 +85,15 @@
                 case 'taiKhoan.php':
                     include './taiKhoan/index.php';
                     break;
+                case 'them.php':
+                    include './taiKhoan/them.php';
+                    break;
+                case 'capNhat.php':
+                    include './taiKhoan/capNhat.php';
+                    break;
+                case 'xoa.php':
+                    include './taiKhoan/xoa.php';
+                    break;
                 // trò chơi
                 case 'troChoi.php':
                     include './troChoi/index.php';
