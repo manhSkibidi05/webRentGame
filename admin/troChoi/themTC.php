@@ -4,29 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        *{
+        * {
             margin: 0;
             padding: 0;
-            box-sizing: border-box; 
+            box-sizing: border-box;
         }
-        div{
+        div {
             display: flex;
             justify-content: center;
             align-items: center;
         }
-        .khoi{
-            margin:auto;
-            width: 15%;
-            background-color: aqua;
-            padding:10px;
-            border-radius:10px
+        .khoi {
+            display: block;
+            margin: 0 auto;
+            width: min(100%, 580px);
+            background-color: ;
+            padding: 20px;
+            border: 1px solid gray;
+            border-radius: 10px;
         }
-        .the{
+        .the {
             display: block;
             width: 100%;
-            margin: 5px auto;
-            border-radius: 5px;
-            padding: 8px;
+            margin: 8px auto;
+            border: 1px solid gray;
+            border-radius: 6px;
+            padding: 10px 12px;
+            background-color:;
         }
     </style>
     <title>Document</title>
