@@ -1,11 +1,3 @@
--- =====================================================================
---  CƠ SỞ DỮ LIỆU WEB THUÊ GAME  (MySQL 8.0.16 trở lên)
--- =====================================================================
---  Cách chạy:  mysql -u root -p < database.sql
--- =====================================================================
-
-DROP DATABASE IF EXISTS web_rent_game;
-
 CREATE DATABASE web_rent_game
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
