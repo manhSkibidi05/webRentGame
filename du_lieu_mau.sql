@@ -1,12 +1,6 @@
--- =====================================================================
---  DỮ LIỆU MẪU CHO CƠ SỞ DỮ LIỆU WEB THUÊ GAME
--- =====================================================================
-
 USE web_rent_game;
 
 -- 1. Thêm dữ liệu bảng NGUOI_DUNG (1 khách hàng, 1 admin)
--- Lưu ý: Mật khẩu mẫu ở đây đang để dạng plain-text ('123456'), 
--- khi tích hợp vào backend (PHP/NodeJS/Java...) bạn nên thay bằng chuỗi đã hash (Bcrypt/Argon2).
 INSERT INTO nguoi_dung (id, ho_ten, user_name, email, mat_khau, ngay_sinh, vai_tro) VALUES
 (1, 'Nguyễn Văn Khách', 'khachhang01', 'khachhang@gmail.com', '123456', '2000-05-15', 'khach_hang'),
 (2, 'Trần Quản Trị', 'admin01', 'admin@rentgame.vn', 'admin123', '1995-10-20', 'admin');

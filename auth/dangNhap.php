@@ -1,6 +1,6 @@
 <?php
     session_start();
-    include 'connect.php';
+    include '../config/connect.php';
 
     $message = '';
     $messageType = '';
@@ -9,8 +9,8 @@
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        $sql = "SELECT id, ten_dang_nhap FROM nguoi_dung
-                WHERE ten_dang_nhap = ? AND mat_khau = ?";
+        $sql = "SELECT id, user_name , vai_tro FROM nguoi_dung
+                WHERE user_name = ? AND mat_khau = ?";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param('ss', $username, $password);
         $stmt->execute();
@@ -18,8 +18,13 @@
 
         if ($result && $result->num_rows > 0) {
             $user = $result->fetch_assoc();
-            $_SESSION['username'] = $user['ten_dang_nhap'];
-            header ("Location: index.php");
+            $_SESSION['username'] = $user['user_name'];
+            $_SESSION['role'] = $user['vai_tro'];
+            if ($_SESSION['role'] === 'admin') {
+                header("Location: ../admin/index.php");
+            } else {
+                header("Location: ../index.php");
+            }
             exit();
         } else {
             $message = 'Đăng nhập thất bại';
@@ -37,57 +42,83 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+            background: #f8fafc;
+            color: #1f2937;
             display: flex;
             justify-content: center;
             flex-direction: column;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            box-sizing: border-box;
         }
-        h2{
-            text-align:center;
+        h2 {
+            margin: 0 0 16px;
+            text-align: center;
         }
         form {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 380px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fff;
         }
-        input[type="text"], input[type="password"] {
-            /* width: 100%; */
-            padding: 10px;
-            margin: 5px 0 15px 0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            margin: 6px 0 12px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font: inherit;
         }
         input[type="submit"] {
-            background-color: #4CAF50;
-            color: white;
-            padding: 10px 20px;
+            padding: 10px 16px;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            font: inherit;
             cursor: pointer;
         }
         input[type="submit"]:hover {
-            background-color: #45a049;
+            background: #1d4ed8;
         }
         .message {
-            margin-top: 15px;
-            padding: 10px 15px;
-            border-radius: 4px;
-            font-weight: bold;
+            width: 100%;
+            max-width: 380px;
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            box-sizing: border-box;
         }
         .success {
-            color: #155724;
-            background-color: #d4edda;
+            color: #166534;
+            background: #dcfce7;
         }
         .error {
-            color: #721c24;
-            background-color: #f8d7da;
+            color: #991b1b;
+            background: #fee2e2;
+        }
+        a.btn-register {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: #f3f4f6;
+            color: #374151;
+            text-decoration: none;
         }
     </style>
     <link rel="stylesheet" href="admin.css">
-    <title>Document</title>
+    <title>Đăng nhập</title>
 </head>
 <body>
     <h2>Đăng nhập</h2>
@@ -96,7 +127,8 @@
         <input type="text" id="username" name="username"  required><br><br>
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required><br><br>
-        <input type="submit" value="Login">
+        <input type="submit" value="Đăng nhập">
+        <a class="btn-register" href="dangKy.php">Đăng ký tài khoản</a>
     </form>
     <?php if ($message !== ''): ?>
         <div class="message <?= htmlspecialchars($messageType) ?>">

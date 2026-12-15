@@ -7,5 +7,6 @@
 </head>
 <body>
     <h1>Trang thuê game cho người dùng</h1>
+    <a href="./auth/dangXuat.php">Đăng xuất</a>
 </body>
 </html>
