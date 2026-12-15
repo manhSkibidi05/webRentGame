@@ -71,6 +71,7 @@
         <ul>
             <li><a href="index.php?page_layout=trangChu.php">Trang chủ</a></li>
             <li><a href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
+            <li><a href="index.php?page_layout=danhmuc.php">Danh mục</a></li>
             <li><a href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
         </ul>
         <a class="btn-logout" href="../auth/dangXuat.php">Đăng xuất</a>
@@ -84,6 +85,27 @@
                 // tài khoản
                 case 'taiKhoan.php':
                     include './taiKhoan/index.php';
+                    break;
+                case 'danhmuc.php':
+                    include './danhmuc/index.php';
+                    break;
+                case 'themdanhmuc.php':
+                    include './danhmuc/themdanhmuc.php';
+                    break;
+                case 'capnhatdanhmuc.php':
+                    include './danhmuc/capnhatdanhmuc.php';
+                    break;
+                case 'xoadanhmuc.php':
+                    include './danhmuc/xoadanhmuc.php';
+                    break;
+                case 'them.php':
+                    include './taiKhoan/them.php';
+                    break;
+                case 'capNhat.php':
+                    include './taiKhoan/capNhat.php';
+                    break;
+                case 'xoa.php':
+                    include './taiKhoan/xoa.php';
                     break;
                 // trò chơi
                 case 'troChoi.php':
