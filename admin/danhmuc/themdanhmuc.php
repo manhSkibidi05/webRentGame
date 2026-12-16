@@ -10,13 +10,20 @@
             margin: 30px auto;
         }
         .quaylai{
-            color: #7c5cf0;
+            display: inline-block;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            color: #374151;
+            background: #fff;
             font-size: 13px;
             font-weight: bold;
             text-decoration: none;
         }
+        .quaylai:hover { background: #f3f4f6; color: #1f2937; }
         .nhan{
-            color: #7c5cf0;
+            color: #2563eb;
             font-size: 11px;
             font-weight: bold;
             text-transform: uppercase;
@@ -45,14 +52,14 @@
         }
         button{
             padding: 12px 18px;
-            background-color: #7c5cf0;
+            background-color: #2563eb;
             color: white;
             border: none;
             border-radius: 8px;
             font-weight: bold;
         }
         button:hover{
-            background-color: #6a49e0;
+            background-color: #1d4ed8;
         }
     </style>
 </head>

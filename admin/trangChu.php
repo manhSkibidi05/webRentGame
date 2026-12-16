@@ -40,12 +40,8 @@
         font-family: Arial, sans-serif;
     }
     .dashboard h1 {
-        margin-bottom: 8px;
-        font-size: 30px;
-    }
-    .dashboard-intro {
         margin-bottom: 24px;
-        color: #6b7280;
+        font-size: 30px;
     }
     .dashboard-cards {
         display: grid;
@@ -80,7 +76,6 @@
 
 <main class="dashboard">
     <h1>Tổng quan quản trị</h1>
-    <p class="dashboard-intro">Theo dõi tình hình danh mục, trò chơi, tài khoản và đơn hàng.</p>
 
     <section class="dashboard-cards" aria-label="Thống kê tổng quan">
         <?php foreach ($theThongKe as $thongKe) { ?>

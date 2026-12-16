@@ -147,6 +147,19 @@ if (
         .khoi button.the:hover {
             background: #1d4ed8;
         }
+        .nut-quay-lai {
+            display: table;
+            margin: 0 auto 8px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #374151;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .nut-quay-lai:hover { background: #f3f4f6; color: #1f2937; }
     </style>
     <title>Thêm Trò Chơi</title>
 </head>
@@ -154,6 +167,7 @@ if (
     <div>
         <h1>Thêm Trò Chơi</h1>
     </div>
+    <a class="nut-quay-lai" href="index.php?page_layout=troChoi.php">← Quay lại danh sách trò chơi</a>
 
     <form class="khoi" action="index.php?page_layout=themTroChoi.php" method="POST" enctype="multipart/form-data">
         <?php if (!empty($error_msg)): ?>

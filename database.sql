@@ -97,3 +97,32 @@ CREATE TABLE danh_gia (
     FOREIGN KEY (id_nguoi_dung) REFERENCES nguoi_dung (id),
     FOREIGN KEY (id_tro_choi) REFERENCES tro_choi (id)
 );
+
+-- ---------------------------------------------------------------------
+-- 8. SỰ KIỆN: tự động cập nhật trạng thái tài khoản game khi hết hạn thuê
+-- ---------------------------------------------------------------------
+SET GLOBAL event_scheduler = ON;
+
+CREATE EVENT IF NOT EXISTS dat_tai_khoan_game_bao_tri_khi_het_han
+ON SCHEDULE EVERY 1 MINUTE
+DO
+    UPDATE tai_khoan_game AS tk
+    SET tk.trang_thai = 'bao_tri'
+    WHERE tk.trang_thai = 'dang_thue'
+    AND EXISTS (
+        SELECT 1
+        FROM chi_tiet_don_hang AS ct
+        JOIN don_hang AS dh ON dh.id = ct.id_don_hang
+        WHERE ct.id_tai_khoan_game = tk.id
+            AND dh.trang_thai = 'da_thanh_toan'
+            AND ct.ngay_het_han <= NOW()
+    )
+    AND NOT EXISTS (
+        SELECT 1
+        FROM chi_tiet_don_hang AS ct
+        JOIN don_hang AS dh ON dh.id = ct.id_don_hang
+        WHERE ct.id_tai_khoan_game = tk.id
+            AND dh.trang_thai = 'da_thanh_toan'
+            AND NOW() >= ct.ngay_bat_dau
+            AND NOW() < ct.ngay_het_han
+    );
