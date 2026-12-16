@@ -24,3 +24,15 @@ INSERT INTO tro_choi (id, ten_tro_choi, mo_ta, anh_bia, gia_thue_ngay, id_the_lo
 INSERT INTO tai_khoan_game (id, id_tro_choi, ten_dang_nhap, mat_khau, trang_thai) VALUES
 (1, 1, 'steam_wukong_vip01', 'Wukong@2026#Pass', 'dang_hoat_dong'),
 (2, 2, 'steam_eldenring_01', 'EldenRing@999#', 'dang_hoat_dong');
+
+-- 5. Thêm dữ liệu bảng DON_HANG
+INSERT INTO don_hang (id, id_nguoi_dung, tong_tien, trang_thai, phuong_thuc_tt, ma_giao_dich, thoi_gian) VALUES
+(1, 1, 70000.00, 'da_thanh_toan', 'momo', 'MOMO20260001', '2026-06-10 09:30:00'),
+(2, 1, 50000.00, 'cho_thanh_toan', 'vnpay', 'VNPAY20260002', '2026-06-11 14:15:00'),
+(3, 1, 70000.00, 'da_huy', 'chuyen_khoan', 'CK20260003', '2026-06-12 18:45:00');
+
+-- 6. Thêm dữ liệu bảng CHI_TIET_DON_HANG
+INSERT INTO chi_tiet_don_hang (id, id_don_hang, id_tai_khoan_game, ngay_bat_dau, ngay_het_han) VALUES
+(1, 1, 1, '2026-06-10 10:00:00', '2026-06-12 10:00:00'),
+(2, 2, 2, '2026-06-12 09:00:00', '2026-06-14 09:00:00'),
+(3, 3, 1, '2026-06-15 08:00:00', '2026-06-17 08:00:00');

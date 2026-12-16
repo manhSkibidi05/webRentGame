@@ -52,18 +52,23 @@ if (isset($_POST['user_name']) &&
     }
     .back {
         display: inline-block;
-        font-size: 12px;
-        font-weight: bold;
-        color: #7b5cd6;
-        text-decoration: none;
         margin-bottom: 28px;
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        font-weight: bold;
+        text-decoration: none;
     }
+    .back:hover { background: #f3f4f6; color: #1f2937; }
     .eyebrow {
         font-size: 10px;
         font-weight: bold;
         letter-spacing: 1.5px;
         text-transform: uppercase;
-        color: #7b5cd6;
+        color: #2563eb;
         margin: 0 0 6px;
     }
     h1 { font-size: 32px; margin: 0 0 20px; }
@@ -95,11 +100,11 @@ if (isset($_POST['user_name']) &&
     }
     input:focus {
         outline: none;
-        border-color: #7b5cf5;
+        border-color: #2563eb;
         box-shadow: 0 0 0 3px #e6defd;
     }
     button {
-        background: #7b5cf5;
+        background: #2563eb;
         color: #fff;
         border: none;
         border-radius: 8px;
@@ -109,7 +114,7 @@ if (isset($_POST['user_name']) &&
         font-weight: bold;
         cursor: pointer;
     }
-    button:hover { background: #6a4be0; }
+    button:hover { background: #1d4ed8; }
     .loi {
         background: #fdecec;
         color: #b42318;

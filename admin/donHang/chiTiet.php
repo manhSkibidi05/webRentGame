@@ -43,9 +43,22 @@ $chiTiet = mysqli_stmt_get_result($stmt);
     .chi-tiet-don select, .chi-tiet-don button { padding: 9px; }
     .chi-tiet-don button { border: 0; border-radius: 5px; background: #2563eb; color: #fff; cursor: pointer; }
     .thong-bao { color: #166534; }
+    .nut-quay-lai {
+        display: inline-block;
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    .nut-quay-lai:hover { background: #f3f4f6; color: #1f2937; }
 </style>
 <main class="chi-tiet-don">
-    <a href="index.php?page_layout=donHang.php">← Quay lại danh sách đơn hàng</a>
+    <a class="nut-quay-lai" href="index.php?page_layout=donHang.php">← Quay lại danh sách đơn hàng</a>
     <h1>Chi tiết đơn hàng #<?php echo (int) $donHang['id']; ?></h1>
     <?php if (isset($_GET['capnhat']) && $_GET['capnhat'] === 'thanh_cong') { ?><p class="thong-bao">Đã cập nhật trạng thái đơn hàng.</p><?php } ?>
     <section class="thong-tin-don">

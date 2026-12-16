@@ -162,6 +162,19 @@ if (
             height: auto;
             margin: 8px 0;
         }
+        .nut-quay-lai {
+            display: table;
+            margin: 0 auto 8px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #374151;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .nut-quay-lai:hover { background: #f3f4f6; color: #1f2937; }
     </style>
     <title>Sửa Trò Chơi</title>
 </head>
@@ -169,6 +182,7 @@ if (
     <div>
         <h1>Sửa Trò Chơi ID: <?php echo $tro_choi['id'] ?></h1>
     </div>
+    <a class="nut-quay-lai" href="index.php?page_layout=troChoi.php">← Quay lại danh sách trò chơi</a>
 
     <form class="khoi" action="index.php?page_layout=suaTroChoi.php&id=<?php echo $id ?>" method="POST" enctype="multipart/form-data">
         <?php if (!empty($error_msg)): ?>

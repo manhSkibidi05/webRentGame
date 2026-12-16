@@ -63,9 +63,21 @@ if (!$games) {
     .form-quan-ly input, .form-quan-ly select { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; }
     .form-quan-ly button { margin-top: 18px; padding: 10px 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
     .loi { color: #b42318; }
+    .nut-quay-lai {
+        display: inline-block;
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    .nut-quay-lai:hover { background: #f3f4f6; color: #1f2937; }
 </style>
 <form class="form-quan-ly" method="POST" action="index.php?page_layout=capNhatTaiKhoanGame.php&id=<?php echo $id; ?>">
-    <a href="index.php?page_layout=taiKhoanGame.php">← Quay lại danh sách</a>
+    <a class="nut-quay-lai" href="index.php?page_layout=taiKhoanGame.php">← Quay lại danh sách</a>
     <h1>Cập nhật tài khoản game</h1>
     <?php if ($loi !== "") { ?><p class="loi"><?php echo htmlspecialchars($loi, ENT_QUOTES, 'UTF-8'); ?></p><?php } ?>
     <label for="id_tro_choi">Trò chơi</label>
