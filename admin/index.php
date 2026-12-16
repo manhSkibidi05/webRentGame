@@ -73,6 +73,8 @@
             <li><a href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
             <li><a href="index.php?page_layout=danhmuc.php">Danh mục</a></li>
             <li><a href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
+            <li><a href="index.php?page_layout=taiKhoanGame.php">Tài khoản game</a></li>
+            <li><a href="index.php?page_layout=donHang.php">Đơn hàng</a></li>
         </ul>
         <a class="btn-logout" href="../auth/dangXuat.php">Đăng xuất</a>
     </nav>
@@ -120,6 +122,29 @@
                 case 'xoaTroChoi.php':
                     include './troChoi/xoaTC.php';
                     break;          
+                // tài khoản game
+                case 'taiKhoanGame.php':
+                    include './taiKhoanGame/index.php';
+                    break;
+                case 'themTaiKhoanGame.php':
+                    include './taiKhoanGame/them.php';
+                    break;
+                case 'capNhatTaiKhoanGame.php':
+                    include './taiKhoanGame/capNhat.php';
+                    break;
+                case 'xoaTaiKhoanGame.php':
+                    include './taiKhoanGame/xoa.php';
+                    break;
+                // đơn hàng
+                case 'donHang.php':
+                    include './donHang/index.php';
+                    break;
+                case 'chiTietDonHang.php':
+                    include './donHang/chiTiet.php';
+                    break;
+                case 'capNhatDonHang.php':
+                    include './donHang/capNhat.php';
+                    break;
                 default:
                     include 'trangChu.php';
             }
