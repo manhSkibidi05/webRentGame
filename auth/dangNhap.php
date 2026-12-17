@@ -23,7 +23,7 @@
             if ($_SESSION['role'] === 'admin') {
                 header("Location: ../admin/index.php");
             } else {
-                header("Location: ../index.php");
+                header("Location: ../nguoiDung/index.php");
             }
             exit();
         } else {
