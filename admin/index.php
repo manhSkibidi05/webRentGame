@@ -6,9 +6,36 @@
         header("Location: ../auth/dangNhap.php");
         exit();
     }
+
+    $pageLayout = $_GET['page_layout'] ?? 'trangChu.php';
+
+    $navActive = [
+        'trangChu.php' => 'Trang chủ',
+        'taiKhoan.php' => 'Tài khoản',
+        'them.php' => 'Tài khoản',
+        'capNhat.php' => 'Tài khoản',
+        'xoa.php' => 'Tài khoản',
+        'danhmuc.php' => 'Danh mục',
+        'themdanhmuc.php' => 'Danh mục',
+        'capnhatdanhmuc.php' => 'Danh mục',
+        'xoadanhmuc.php' => 'Danh mục',
+        'troChoi.php' => 'Trò Chơi',
+        'themTroChoi.php' => 'Trò Chơi',
+        'suaTroChoi.php' => 'Trò Chơi',
+        'xoaTroChoi.php' => 'Trò Chơi',
+        'taiKhoanGame.php' => 'Tài khoản game',
+        'themTaiKhoanGame.php' => 'Tài khoản game',
+        'capNhatTaiKhoanGame.php' => 'Tài khoản game',
+        'xoaTaiKhoanGame.php' => 'Tài khoản game',
+        'donHang.php' => 'Đơn hàng',
+        'chiTietDonHang.php' => 'Đơn hàng',
+        'capNhatDonHang.php' => 'Đơn hàng'
+    ];
+
+    $activeLabel = $navActive[$pageLayout] ?? 'Trang chủ';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,6 +56,7 @@
         }
         nav ul {
             display: flex;
+            align-items: center;
             gap: 8px;
             margin: 0;
             padding: 0;
@@ -44,6 +72,10 @@
         nav a:hover {
             background: #f3f4f6;
         }
+        nav a.active {
+            background: #2563eb;
+            color: #fff;
+        }
         nav a.btn-logout:hover {
             background: #ef4444;
             color : #fff;
@@ -55,9 +87,12 @@
         @media (max-width: 520px) {
             nav {
                 padding: 8px 12px;
+                align-items: flex-start;
+                gap: 8px;
             }
             nav ul {
                 gap: 0;
+                flex-wrap: wrap;
             }
             nav a {
                 padding: 10px 8px;
@@ -69,10 +104,12 @@
 <body>
     <nav>
         <ul>
-            <li><a href="index.php?page_layout=trangChu.php">Trang chủ</a></li>
-            <li><a href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
-            <li><a href="index.php?page_layout=danhmuc.php">Danh mục</a></li>
-            <li><a href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
+            <li><a class="<?php echo $activeLabel === 'Trang chủ' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Trang chủ' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=trangChu.php">Trang chủ</a></li>
+            <li><a class="<?php echo $activeLabel === 'Tài khoản' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Tài khoản' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=taiKhoan.php">Tài khoản</a></li>
+            <li><a class="<?php echo $activeLabel === 'Danh mục' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Danh mục' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=danhmuc.php">Danh mục</a></li>
+            <li><a class="<?php echo $activeLabel === 'Trò Chơi' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Trò Chơi' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
+            <li><a class="<?php echo $activeLabel === 'Tài khoản game' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Tài khoản game' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=taiKhoanGame.php">Tài khoản game</a></li>
+            <li><a class="<?php echo $activeLabel === 'Đơn hàng' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Đơn hàng' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=donHang.php">Đơn hàng</a></li>
         </ul>
         <a class="btn-logout" href="../auth/dangXuat.php">Đăng xuất</a>
     </nav>
@@ -120,6 +157,29 @@
                 case 'xoaTroChoi.php':
                     include './troChoi/xoaTC.php';
                     break;          
+                // tài khoản game
+                case 'taiKhoanGame.php':
+                    include './taiKhoanGame/index.php';
+                    break;
+                case 'themTaiKhoanGame.php':
+                    include './taiKhoanGame/them.php';
+                    break;
+                case 'capNhatTaiKhoanGame.php':
+                    include './taiKhoanGame/capNhat.php';
+                    break;
+                case 'xoaTaiKhoanGame.php':
+                    include './taiKhoanGame/xoa.php';
+                    break;
+                // đơn hàng
+                case 'donHang.php':
+                    include './donHang/index.php';
+                    break;
+                case 'chiTietDonHang.php':
+                    include './donHang/chiTiet.php';
+                    break;
+                case 'capNhatDonHang.php':
+                    include './donHang/capNhat.php';
+                    break;
                 default:
                     include 'trangChu.php';
             }

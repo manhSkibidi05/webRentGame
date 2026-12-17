@@ -1,107 +1,72 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản trị GameVault</title>
-    <style>
-        * { 
-            box-sizing: border-box; 
+<style>
+    .quan-ly-tai-khoan {
+        max-width: 1200px;
+        margin: 32px auto;
+        padding: 0 24px;
+        color: #1f2937;
+        font-family: Arial, sans-serif;
+    }
+    .quan-ly-tai-khoan h1 {
+        margin-bottom: 16px;
+        font-size: 26px;
+    }
+    .nut-them,
+    .nut-sua,
+    .nut-xoa {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+    .nut-them {
+        margin-bottom: 16px;
+        background: #2563eb;
+        color: #fff;
+    }
+    .nut-sua {
+        background: #e5e7eb;
+        color: #1f2937;
+    }
+    .nut-xoa {
+        background: #fee2e2;
+        color: #991b1b;
+        margin-left: 4px;
+    }
+    .bang-tai-khoan {
+        overflow-x: auto;
+    }
+    .bang-tai-khoan table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+    .bang-tai-khoan th,
+    .bang-tai-khoan td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+    .bang-tai-khoan th {
+        background: #f3f4f6;
+        color: #374151;
+    }
+    @media (max-width: 700px) {
+        .quan-ly-tai-khoan {
+            padding: 0 12px;
         }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f6f6fb;
-            color: #1a1a2e;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 30px 24px;
-        }
-        .eyebrow {
-            font-size: 10px;
-            font-weight: bold;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #7b5cd6;
-            margin: 0 0 6px;
-        }
-        h1 {
-            font-size: 32px;
-            margin: 0 0 22px;
-        }
-        .btn-add {
-            display: inline-block;
-            background-color: #7b5cf5;
-            padding: 12px 17px;
-            border-radius: 10px;
-            color: white;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
-            margin-bottom: 18px;
-        }
-        .btn-add:hover { 
-            background-color: #6a4be0; 
-        }
-        .card {
-            background: #fff;
-            border: 1px solid #e8e8f0;
-            border-radius: 14px;
-            overflow: hidden;
-        }
-        table {
-            width: 100%;
-            font-size: 12px;
-        }
-        th {
-            text-align: left;
-            font-size: 11px;
-            font-weight: normal;
-            color: #666;
-            padding: 16px 14px;
-            background: #fcfcfe;
-        }
-        td {
-            padding: 14px;
-            background: #f6f6fb;
-            font-weight: bold;
-        }
-        td.email, td.ngay_sinh { 
-            font-weight: normal; 
-        }
-        .capnhat, .xoa {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-        .capnhat { 
-            background-color: #7b5cf5; 
-            color: white; 
-        }
-        .xoa { 
-            background-color: #ece8fd; 
-            color: #5a3fc0; 
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <p class="eyebrow">Quản lý khách hàng</p>
-    <h1>Tài khoản người dùng</h1>
+    }
+</style>
 
-    <a class="btn-add" href="index.php?page_layout=them.php">Thêm tài khoản khách hàng</a>
+<main class="quan-ly-tai-khoan">
+    <h1>Quản lý tài khoản người dùng</h1>
+    <a class="nut-them" href="index.php?page_layout=them.php">Thêm tài khoản khách hàng</a>
 
     <?php
-    $sql = "select * from nguoi_dung";
+    $sql = "SELECT * FROM nguoi_dung";
     $result = mysqli_query($conn, $sql);
     ?>
 
-    <div class="card">
+    <div class="bang-tai-khoan">
         <table>
             <tr>
                 <th>ID</th>
@@ -115,23 +80,23 @@
             while ($row = mysqli_fetch_assoc($result)) {
             ?>
             <tr>
-                <td><?php echo $row['id'] ?></td>
-                <td><?php echo $row['ho_ten'] ?></td>
-                <td class="email"><?php echo $row['email'] ?></td>
-                <td class="ngay_sinh"><?php echo $row['ngay_sinh'] ?></td>
+                <td><?php echo (int) $row['id']; ?></td>
+                <td><?php echo htmlspecialchars($row['ho_ten'], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars($row['email'], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td><?php echo htmlspecialchars($row['ngay_sinh'], ENT_QUOTES, 'UTF-8'); ?></td>
                 <td>
                     <?php
                     if (isset($_SESSION['id']) && $_SESSION['id'] == $row['id']) {
                         echo 'Admin hiện tại';
                     } else {
-                        echo $row['vai_tro'];
+                        echo htmlspecialchars($row['vai_tro'], ENT_QUOTES, 'UTF-8');
                     }
                     ?>
                 </td>
                 <td>
                     <?php if (!isset($_SESSION['id']) || $_SESSION['id'] != $row['id']) { ?>
-                        <a href="index.php?page_layout=capNhat.php&id=<?php echo $row['id'] ?>" class="capnhat">Cập nhật</a>
-                        <a href="index.php?page_layout=xoa.php&id=<?php echo $row['id'] ?>" class="xoa" onclick="return confirm('Bạn có chắc muốn xóa tài khoản này?')">Xóa</a>
+                        <a href="index.php?page_layout=capNhat.php&id=<?php echo (int) $row['id']; ?>" class="nut-sua">Cập nhật</a>
+                        <a href="index.php?page_layout=xoa.php&id=<?php echo (int) $row['id']; ?>" class="nut-xoa" onclick="return confirm('Bạn có chắc muốn xóa tài khoản này?')">Xóa</a>
                     <?php } ?>
                 </td>
             </tr>
@@ -140,6 +105,4 @@
             ?>
         </table>
     </div>
-</div>
-</body>
-</html>
+</main>
