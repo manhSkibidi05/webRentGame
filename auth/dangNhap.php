@@ -18,6 +18,7 @@
 
         if ($result && $result->num_rows > 0) {
             $user = $result->fetch_assoc();
+            $_SESSION['id'] = (int) $user['id'];
             $_SESSION['username'] = $user['user_name'];
             $_SESSION['role'] = $user['vai_tro'];
             if ($_SESSION['role'] === 'admin') {

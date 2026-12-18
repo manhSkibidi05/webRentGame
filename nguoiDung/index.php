@@ -16,6 +16,9 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'khach_hang') {
     exit();
 }
 
+include '../config/connect.php';
+include 'xuLy.php';
+
 $cacMuc = [
     'trangChu.php' => 'Trang chủ',
     'troChoi.php' => 'Trò chơi',
@@ -205,6 +208,14 @@ $mucHienTai = $mucDangChon[$trangHienTai] ?? $trangHienTai;
         }
         .ten-nguoi-dung {
             color: #e2c77f;
+        }
+        .thong-bao-nguoi-dung {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 12px 16px;
+            border: 2px solid #2ec4b6;
+            background: #10172a;
+            color: #f1faee;
         }
         .trang-chu-giang-sinh {
             position: relative;
@@ -516,6 +527,10 @@ $mucHienTai = $mucDangChon[$trangHienTai] ?? $trangHienTai;
             <a class="dang-xuat" href="../auth/dangXuat.php">Đăng xuất</a>
         </div>
     </nav>
+
+    <?php if ($thongBaoNguoiDung !== '') { ?>
+        <p class="thong-bao-nguoi-dung"><?php echo htmlspecialchars($thongBaoNguoiDung, ENT_QUOTES, 'UTF-8'); ?></p>
+    <?php } ?>
 
     <?php
     switch ($trangHienTai) {
