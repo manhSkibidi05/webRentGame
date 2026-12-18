@@ -68,15 +68,16 @@ $chiTiet = mysqli_stmt_get_result($stmt);
         <strong>Phương thức thanh toán:</strong> <?php echo htmlspecialchars($donHang['phuong_thuc_tt'] ?: 'Chưa có', ENT_QUOTES, 'UTF-8'); ?><br>
         <strong>Mã giao dịch:</strong> <?php echo htmlspecialchars($donHang['ma_giao_dich'] ?: 'Chưa có', ENT_QUOTES, 'UTF-8'); ?><br>
         <strong>Thời gian đặt:</strong> <?php echo htmlspecialchars($donHang['thoi_gian'], ENT_QUOTES, 'UTF-8'); ?><br>
-        <form method="POST" action="index.php?page_layout=capNhatDonHang.php&id=<?php echo (int) $donHang['id']; ?>">
-            <label for="trang_thai">Trạng thái đơn hàng:</label>
-            <select id="trang_thai" name="trang_thai">
-                <option value="cho_thanh_toan" <?php if ($donHang['trang_thai'] === 'cho_thanh_toan') echo 'selected'; ?>>Chờ thanh toán</option>
-                <option value="da_thanh_toan" <?php if ($donHang['trang_thai'] === 'da_thanh_toan') echo 'selected'; ?>>Đã thanh toán</option>
-                <option value="da_huy" <?php if ($donHang['trang_thai'] === 'da_huy') echo 'selected'; ?>>Đã hủy</option>
-            </select>
-            <button type="submit">Cập nhật trạng thái</button>
-        </form>
+        <?php if ($donHang['trang_thai'] === 'cho_thanh_toan') { ?>
+            <form method="POST" action="index.php?page_layout=capNhatDonHang.php&id=<?php echo (int) $donHang['id']; ?>">
+                <label for="trang_thai">Trạng thái đơn hàng:</label>
+                <select id="trang_thai" name="trang_thai">
+                    <option value="da_thanh_toan">Đã thanh toán</option>
+                    <option value="da_huy">Đã hủy</option>
+                </select>
+                <button type="submit">Cập nhật trạng thái</button>
+            </form>
+        <?php } ?>
     </section>
     <h2>Tài khoản game trong đơn hàng</h2>
     <table>
