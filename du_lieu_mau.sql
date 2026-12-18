@@ -36,3 +36,14 @@ INSERT INTO chi_tiet_don_hang (id, id_don_hang, id_tai_khoan_game, ngay_bat_dau,
 (1, 1, 1, '2026-06-10 10:00:00', '2026-06-12 10:00:00'),
 (2, 2, 2, '2026-06-12 09:00:00', '2026-06-14 09:00:00'),
 (3, 3, 1, '2026-06-15 08:00:00', '2026-06-17 08:00:00');
+
+-- 7. thêm dữ liệu vào bảng tro_choi
+INSERT INTO `tro_choi` (`id`, `ten_tro_choi`, `mo_ta`, `anh_bia`, `gia_thue_ngay`, `id_the_loai`) VALUES
+(1, 'Black Myth: Wukong', 'Tựa game hành động nhập vai lấy cảm hứng từ Tây Du Ký với đồ họa Unreal Engine 5 đỉnh cao.', 'troChoi/images/wukong.jpg', 35000.00, 1),
+(2, 'Elden Ring', 'Siêu phẩm nhập vai thế giới mở đầy thử thách được nhào nặn bởi FromSoftware và George R.R. Martin.', 'troChoi/images/elden_ring.jpg', 25000.00, 2),
+(3, 'EA SPORTS FC 25', 'Trải nghiệm bóng đá đỉnh cao với cơ chế FC IQ mới và chế độ Rush 5v5 đầy sôi động.', 'troChoi/images/fc25.jpg', 30000.00, 3),
+(4, 'God of War Ragnarök', 'Hành trình của Kratos và Atreus qua Cửu Giới đối mặt với tận thế Ragnarök.', 'troChoi/images/gow_ragnarok.jpg', 25000.00, 1),
+(5, 'Resident Evil 4 Remake', 'Tựa game kinh dị sinh tồn kinh điển được làm lại toàn diện với góc nhìn qua vai hiện đại.', 'troChoi/images/re4_remake.jpg', 20000.00, 4),
+(6, 'Call of Duty: Black Ops 6', 'Tựa game bắn súng góc nhìn thứ nhất kịch tính với chiến dịch điệp viên thập niên 90 và chế độ chơi mạng sôi động.', 'troChoi/images/game_6b12fbb7a84cd.jpg', 35000.00, 2),
+(8, 'Genshin Impact', 'Phiêu lưu khám phá lục địa Teyvat rộng lớn với hệ thống chiến đấu kết hợp nguyên tố và cốt truyện anime đặc sắc.', 'troChoi/images/Genshin_Impact.jpg', 30000.00, 1),
+(9, 'PlayerUnknowns Battlegrounds (PUBG)', 'Tựa game bắn súng góc nhìn thứ nhất kịch tính với chiến dịch điệp viên thập niên 90 và chế độ chơi mạng sôi động.', 'troChoi/images/PUBG.jpg', 35000.00, 2);
