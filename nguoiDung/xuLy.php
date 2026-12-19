@@ -1,23 +1,4 @@
 <?php
-function duongDanAnhTroChoi($duongDan)
-{
-    $duongDan = trim((string) $duongDan);
-    if ($duongDan === '') {
-        return '';
-    }
-
-    if (preg_match('/^https?:\/\//i', $duongDan)) {
-        return $duongDan;
-    }
-
-    $tenTep = basename(str_replace('\\', '/', $duongDan));
-    if ($tenTep === '' || $tenTep === '.' || $tenTep === '..') {
-        return '';
-    }
-
-    return '../admin/troChoi/images/' . rawurlencode($tenTep);
-}
-
 if (!isset($_SESSION['id'])) {
     $stmt = $conn->prepare("SELECT id FROM nguoi_dung WHERE user_name = ?");
     $stmt->bind_param("s", $_SESSION['username']);
@@ -45,7 +26,7 @@ unset($_SESSION['thong_bao_nguoi_dung']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $trangQuayLai = $_POST['trang_quay_lai'] ?? 'gioHang.php';
-    $trangHopLe = ['troChoi.php', 'gioHang.php', 'thanhToan.php', 'donHang.php', 'chiTietDonHang.php'];
+    $trangHopLe = ['troChoi.php', 'gioHang.php', 'thanhToan.php', 'donHang.php', 'chiTietDonHang.php', 'taiKhoan.php', 'capNhatTaiKhoan.php'];
     if (!in_array($trangQuayLai, $trangHopLe, true)) {
         $trangQuayLai = 'gioHang.php';
     }
@@ -106,10 +87,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['gio_hang'] = $gioHang;
         $thongBao = 'Đã xóa trò chơi khỏi giỏ hàng.';
         $trangChuyenDen = 'gioHang.php';
+    } elseif ($action === 'cap_nhat_tai_khoan') {
+        $trangChuyenDen = 'capNhatTaiKhoan.php';
+        $hoTen = trim($_POST['hoTen'] ?? '');
+        $taiKhoan = trim($_POST['taiKhoan'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $ngaySinh = trim($_POST['ngaySinh'] ?? '');
+        $matKhauCu = $_POST['matKhauCu'] ?? '';
+        $matKhauMoi = $_POST['matKhauMoi'] ?? '';
+        $xacNhanMatKhau = $_POST['xacNhanMatKhau'] ?? '';
+        $idNguoiDung = (int) $_SESSION['id'];
+
+        if ($hoTen === '' || $taiKhoan === '' || $email === '') {
+            $thongBao = 'Vui lòng nhập họ tên, tài khoản và email.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $thongBao = 'Địa chỉ email không hợp lệ.';
+        } elseif ($ngaySinh !== '' && !DateTime::createFromFormat('Y-m-d', $ngaySinh)) {
+            $thongBao = 'Ngày sinh không hợp lệ.';
+        } else {
+            $stmt = $conn->prepare(
+                "SELECT id FROM nguoi_dung
+                 WHERE (user_name = ? OR email = ?) AND id <> ?
+                 LIMIT 1"
+            );
+            $stmt->bind_param("ssi", $taiKhoan, $email, $idNguoiDung);
+            $stmt->execute();
+            $taiKhoanTrung = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if ($taiKhoanTrung) {
+                $thongBao = 'Tên tài khoản hoặc email đã được sử dụng.';
+            } elseif ($matKhauCu !== '' || $matKhauMoi !== '' || $xacNhanMatKhau !== '') {
+                if ($matKhauCu === '' || $matKhauMoi === '' || $xacNhanMatKhau === '') {
+                    $thongBao = 'Vui lòng nhập đủ mật khẩu cũ, mật khẩu mới và xác nhận mật khẩu.';
+                } elseif ($matKhauMoi !== $xacNhanMatKhau) {
+                    $thongBao = 'Mật khẩu mới và xác nhận mật khẩu không khớp.';
+                } else {
+                    $stmt = $conn->prepare("SELECT mat_khau FROM nguoi_dung WHERE id = ?");
+                    $stmt->bind_param("i", $idNguoiDung);
+                    $stmt->execute();
+                    $thongTinMatKhau = $stmt->get_result()->fetch_assoc();
+                    $stmt->close();
+
+                    if (!$thongTinMatKhau || $matKhauCu !== $thongTinMatKhau['mat_khau']) {
+                        $thongBao = 'Mật khẩu cũ không chính xác.';
+                    } else {
+                        $ngaySinhDb = $ngaySinh === '' ? null : $ngaySinh;
+                        $stmt = $conn->prepare(
+                            "UPDATE nguoi_dung
+                             SET ho_ten = ?, user_name = ?, email = ?, ngay_sinh = ?, mat_khau = ?
+                             WHERE id = ?"
+                        );
+                        $stmt->bind_param("sssssi", $hoTen, $taiKhoan, $email, $ngaySinhDb, $matKhauMoi, $idNguoiDung);
+                        $stmt->execute();
+                        $stmt->close();
+                    }
+                }
+            } else {
+                $ngaySinhDb = $ngaySinh === '' ? null : $ngaySinh;
+                $stmt = $conn->prepare(
+                    "UPDATE nguoi_dung
+                     SET ho_ten = ?, user_name = ?, email = ?, ngay_sinh = ?
+                     WHERE id = ?"
+                );
+                $stmt->bind_param("ssssi", $hoTen, $taiKhoan, $email, $ngaySinhDb, $idNguoiDung);
+                $stmt->execute();
+                $stmt->close();
+            }
+        }
+
+        if ($thongBao === '') {
+            $_SESSION['username'] = $taiKhoan;
+            $_SESSION['thong_bao_nguoi_dung'] = 'Cập nhật thông tin tài khoản thành công.';
+            header("Location: index.php?page_layout=taiKhoan.php");
+            exit();
+        }
     } elseif ($action === 'tao_don') {
         $trangChuyenDen = 'thanhToan.php';
+        $phuongThuc = $_POST['phuong_thuc_tt'] ?? '';
+        $cacPhuongThucHopLe = ['momo', 'vnpay', 'chuyen_khoan'];
         if (empty($gioHang)) {
             $thongBao = 'Giỏ hàng đang trống.';
+        } elseif (!in_array($phuongThuc, $cacPhuongThucHopLe, true)) {
+            $thongBao = 'Vui lòng chọn phương thức thanh toán hợp lệ.';
         } else {
             mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
             $conn->begin_transaction();
@@ -163,7 +223,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $tongTien = $tongTienXuat / 100;
                 $idNguoiDung = (int) $_SESSION['id'];
-                $phuongThuc = 'chuyen_khoan';
                 $stmt = $conn->prepare(
                     "INSERT INTO don_hang (id_nguoi_dung, tong_tien, trang_thai, phuong_thuc_tt)
                      VALUES (?, ?, 'cho_thanh_toan', ?)"

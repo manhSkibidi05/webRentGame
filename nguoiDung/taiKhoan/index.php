@@ -1,13 +1,18 @@
 <?php
-include '../config/connect.php';
-$sql = "SELECT *
-        FROM nguoi_dung
-        WHERE user_name = '" . mysqli_real_escape_string($conn, $_SESSION['username']) . "'";
+$idNguoiDung = (int) $_SESSION['id'];
+$stmt = $conn->prepare(
+    "SELECT ho_ten, user_name, email, ngay_sinh
+     FROM nguoi_dung
+     WHERE id = ?"
+);
+$stmt->bind_param("i", $idNguoiDung);
+$stmt->execute();
+$taiKhoan = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-$result = mysqli_query($conn, $sql);
-
-$row = mysqli_fetch_assoc($result);
-
+if (!$taiKhoan) {
+    die("Không tìm thấy thông tin tài khoản.");
+}
 ?>
 <style>
     .tai-khoan {
@@ -35,7 +40,7 @@ $row = mysqli_fetch_assoc($result);
     }
     .dong-thong-tin div {
         display: grid;
-        grid-template-columns: 300px 1fr;
+        grid-template-columns: 220px minmax(0, 1fr);
         gap: 12px;
         padding: 14px 0;
         border-bottom: 2px dashed #30363d;
@@ -52,21 +57,22 @@ $row = mysqli_fetch_assoc($result);
         text-decoration: none;
         box-shadow: 4px 4px 0 #7c292f;
     }
-    .nut-cap-nhat:hover {
-        background: #c92f3b;
+    .nut-cap-nhat:hover { background: #c92f3b; }
+    @media (max-width: 600px) {
+        .dong-thong-tin { width: 100%; }
+        .dong-thong-tin div { grid-template-columns: 1fr; gap: 4px; }
     }
 </style>
 
 <main class="tai-khoan">
     <h1>Tài khoản của tôi</h1>
-
     <div class="the-tai-khoan">
         <div class="dong-thong-tin">
-            <div>Họ tên: <?php echo $row['ho_ten']; ?></div>
-            <div>Tài khoản: <?php echo $row['user_name']; ?></div>
-            <div>Email: <?php echo $row['email']; ?></div>
-            <div>Ngày sinh: <?php echo $row['ngay_sinh']; ?></div>
-        </div>    
-            <a class="nut-cap-nhat" href="index.php?page_layout=capNhatTaiKhoan.php">Cập nhật thông tin</a>
+            <div><strong>Họ tên:</strong><span><?php echo htmlspecialchars($taiKhoan['ho_ten'], ENT_QUOTES, 'UTF-8'); ?></span></div>
+            <div><strong>Tài khoản:</strong><span><?php echo htmlspecialchars($taiKhoan['user_name'], ENT_QUOTES, 'UTF-8'); ?></span></div>
+            <div><strong>Email:</strong><span><?php echo htmlspecialchars($taiKhoan['email'], ENT_QUOTES, 'UTF-8'); ?></span></div>
+            <div><strong>Ngày sinh:</strong><span><?php echo htmlspecialchars($taiKhoan['ngay_sinh'] ?? '', ENT_QUOTES, 'UTF-8'); ?></span></div>
+        </div>
+        <a class="nut-cap-nhat" href="index.php?page_layout=capNhatTaiKhoan.php">Cập nhật thông tin</a>
     </div>
 </main>

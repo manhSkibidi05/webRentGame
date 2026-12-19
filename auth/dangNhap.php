@@ -22,9 +22,54 @@
             $_SESSION['username'] = $user['user_name'];
             $_SESSION['role'] = $user['vai_tro'];
             if ($_SESSION['role'] === 'admin') {
+                unset($_SESSION['them_gio_sau_dang_nhap'], $_SESSION['trang_sau_dang_nhap']);
                 header("Location: ../admin/index.php");
             } else {
-                header("Location: ../nguoiDung/index.php");
+                $trangSauDangNhap = $_SESSION['trang_sau_dang_nhap'] ?? 'trangChu.php';
+                $cacTrangKhachHopLe = [
+                    'trangChu.php',
+                    'troChoi.php',
+                    'gioHang.php',
+                    'thanhToan.php',
+                    'donHang.php',
+                    'chiTietDonHang.php',
+                    'taiKhoan.php',
+                    'capNhatTaiKhoan.php'
+                ];
+                if (!in_array($trangSauDangNhap, $cacTrangKhachHopLe, true)) {
+                    $trangSauDangNhap = 'trangChu.php';
+                }
+
+                if (isset($_SESSION['them_gio_sau_dang_nhap'])) {
+                    $yeuCauGioHang = $_SESSION['them_gio_sau_dang_nhap'];
+                    unset($_SESSION['them_gio_sau_dang_nhap']);
+                    $idTroChoi = (int) ($yeuCauGioHang['id_tro_choi'] ?? 0);
+                    $soNgay = (int) ($yeuCauGioHang['so_ngay'] ?? 0);
+
+                    if ($idTroChoi > 0 && $soNgay >= 1 && $soNgay <= 30) {
+                        $stmtGame = $conn->prepare(
+                            "SELECT COUNT(*) AS so_luong
+                             FROM tai_khoan_game
+                             WHERE id_tro_choi = ? AND trang_thai = 'dang_hoat_dong'"
+                        );
+                        $stmtGame->bind_param("i", $idTroChoi);
+                        $stmtGame->execute();
+                        $coSan = (int) $stmtGame->get_result()->fetch_assoc()['so_luong'];
+                        $stmtGame->close();
+
+                        if ($coSan > 0) {
+                            $_SESSION['gio_hang'][$idTroChoi] = $soNgay;
+                            $_SESSION['thong_bao_nguoi_dung'] = 'Đã thêm trò chơi vào giỏ hàng.';
+                            $trangSauDangNhap = 'gioHang.php';
+                        } else {
+                            $_SESSION['thong_bao_nguoi_dung'] = 'Trò chơi hiện không còn tài khoản sẵn sàng cho thuê.';
+                            $trangSauDangNhap = 'troChoi.php';
+                        }
+                    }
+                }
+
+                unset($_SESSION['trang_sau_dang_nhap']);
+                header("Location: ../nguoiDung/index.php?page_layout=" . urlencode($trangSauDangNhap));
             }
             exit();
         } else {

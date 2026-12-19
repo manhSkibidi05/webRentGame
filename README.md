@@ -11,11 +11,20 @@ Web Rent Game là ứng dụng PHP và MySQL cho phép quản trị viên quản
 
 ## Cài đặt và chạy
 
-1. Tạo database bằng cách chạy [`database.sql`](./database.sql). File này tạo database `web_rent_game`, các bảng và event tự động chuyển tài khoản game hết hạn sang bảo trì.
-2. Có thể chạy [`du_lieu_mau.sql`](./du_lieu_mau.sql) để thêm dữ liệu mẫu.
-3. Nếu thông tin MySQL của bạn khác môi trường Laragon mặc định, cập nhật host, username, password và tên database trong [`config/connect.php`](./config/connect.php).
-4. Chạy ứng dụng qua Apache/Laragon và mở `http://localhost/web-rent-game/auth/dangNhap.php`.
-5. Để event MySQL hoạt động, tài khoản MySQL cần quyền bật Event Scheduler. Kiểm tra MySQL Event Scheduler đang bật sau khi khởi động máy chủ.
+### Yêu cầu
+
+- Laragon hoặc môi trường tương đương có Apache, PHP và MySQL/MariaDB.
+- Đặt mã nguồn trong thư mục web root. Với Laragon mặc định, đường dẫn là `C:\laragon\www\web-rent-game`.
+
+### Các bước cài đặt
+
+1. Mở Laragon và khởi động **Apache** cùng **MySQL**.
+2. Mở phpMyAdmin hoặc HeidiSQL, chạy toàn bộ file [`database.sql`](./database.sql). File này tạo database `web_rent_game`, các bảng và event tự động chuyển tài khoản game hết hạn sang bảo trì.
+3. Sau khi tạo cấu trúc database thành công, chạy [`du_lieu_mau.sql`](./du_lieu_mau.sql) nếu muốn có dữ liệu và tài khoản mẫu để thử nghiệm. Không chạy lại file này trên database đã có dữ liệu mẫu vì các bản ghi có thể bị trùng.
+4. Mở [`config/connect.php`](./config/connect.php), kiểm tra host, username, password và tên database. Cấu hình mặc định trong dự án là `localhost`, user `root`, mật khẩu để trống và database `web_rent_game`; sửa lại nếu MySQL của bạn dùng thông tin khác.
+5. Mở trang đăng nhập tại `http://localhost/web-rent-game/auth/dangNhap.php`. Có thể xem trang khách mà chưa đăng nhập tại `http://localhost/web-rent-game/nguoiDung/index.php`; trang danh sách trò chơi là `http://localhost/web-rent-game/nguoiDung/index.php?page_layout=troChoi.php`.
+6. Nếu đã nạp dữ liệu mẫu, có thể đăng nhập thử bằng khách hàng `khachhang01` / `123456` hoặc quản trị viên `admin01` / `admin123`. Đây là mật khẩu mẫu dạng văn bản thường, chỉ dùng trong môi trường thử nghiệm.
+7. Để tự động chuyển tài khoản hết hạn sang bảo trì, MySQL Event Scheduler phải được bật và tài khoản MySQL cần đủ quyền để tạo event. Kiểm tra `event_scheduler` sau khi MySQL khởi động; event này chạy mỗi phút. Nếu chỉ muốn thử các chức năng còn lại, ứng dụng vẫn có thể chạy khi event scheduler chưa bật.
 
 ## Cấu trúc dự án
 
@@ -46,15 +55,17 @@ web-rent-game/
 ### Khách hàng
 
 - Đăng ký và đăng nhập.
+- Xem trang chủ, danh sách và chi tiết trò chơi mà không cần đăng nhập.
 - Xem danh sách trò chơi, ảnh bìa, mô tả, giá thuê và số tài khoản sẵn sàng.
+- Tìm trò chơi theo từ khóa tên game và lọc danh sách theo thể loại.
 - Mở trang chi tiết trò chơi.
 - Chọn số ngày thuê từ 1 đến 30 và thêm trò chơi vào giỏ.
 - Xem giỏ, cập nhật số ngày hoặc xóa trò chơi.
 - Tạo đơn thuê, xem lịch sử và chi tiết đơn.
+- Chọn MoMo, VNPay hoặc chuyển khoản khi tạo đơn.
 - Hủy đơn khi đơn vẫn đang chờ thanh toán.
 - Xem thông tin đăng nhập tài khoản game sau khi đơn đã được admin xác nhận thanh toán.
-
-Các trang quản lý hồ sơ khách hàng hiện chưa được triển khai; các trang tương ứng trong `nguoiDung/taiKhoan/` vẫn là placeholder.
+- Xem và cập nhật họ tên, tên tài khoản, email, ngày sinh; có thể đổi mật khẩu.
 
 ### Quản trị viên
 
@@ -76,25 +87,32 @@ Các trang quản lý hồ sơ khách hàng hiện chưa được triển khai; 
 4. Mở mục **Tài khoản game**, thêm tài khoản đăng nhập thực tế và liên kết tài khoản đó với trò chơi vừa tạo. Tài khoản ở trạng thái `dang_hoat_dong` mới được tính là sẵn sàng cho thuê.
 5. Trò chơi hiển thị cho khách ở trang danh sách. Nếu chưa có tài khoản hoạt động, khách sẽ thấy trạng thái tạm hết tài khoản.
 
-> Bản dữ liệu mẫu hiện có thể đặt ảnh dưới dạng `/images/ten-anh.jpg`; helper ở `nguoiDung/xuLy.php` lấy tên file và trỏ tới thư mục ảnh admin. Khi thêm game qua trang admin, đường dẫn thường được lưu dạng `troChoi/images/ten-anh.jpg`.
+> Bản dữ liệu mẫu hiện có thể đặt ảnh dưới dạng `/images/ten-anh.jpg`; helper trong `nguoiDung/index.php` lấy tên file và trỏ tới thư mục ảnh admin. Khi thêm game qua trang admin, đường dẫn thường được lưu dạng `troChoi/images/ten-anh.jpg`.
 
 ### Khách chọn trò chơi và thêm vào giỏ
 
-1. Khách đăng nhập; `auth/dangNhap.php` lưu ID, username và vai trò vào session, sau đó chuyển khách hàng đến `nguoiDung/index.php`.
-2. Khách mở **Trò chơi**. Danh sách lấy thông tin từ `tro_choi` và đếm các tài khoản `dang_hoat_dong` tương ứng trong `tai_khoan_game`.
-3. Khách có thể bấm ảnh, tên trò chơi hoặc **Xem chi tiết** để xem trang chi tiết theo ID.
-4. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Giỏ hàng được lưu trong session theo ID trò chơi và số ngày; thêm lại cùng trò chơi sẽ cập nhật số ngày, không tạo dòng trùng. Giá không được tin từ trình duyệt mà được đọc lại từ database.
-5. Tại trang giỏ, khách có thể cập nhật số ngày, xóa trò chơi hoặc tiếp tục sang bước xác nhận.
+1. Khách có thể mở trang chủ, danh sách game và trang chi tiết mà chưa cần đăng nhập. Khi đăng nhập, `auth/dangNhap.php` lưu ID, username và vai trò vào session.
+2. Danh sách lấy thông tin trò chơi từ `tro_choi`, tên thể loại từ `the_loai` và đếm số tài khoản `dang_hoat_dong` tương ứng trong `tai_khoan_game`.
+3. Khách có thể nhập một phần tên game và/hoặc chọn thể loại rồi bấm **Tìm trò chơi**. Hai điều kiện được kết hợp; **Xóa bộ lọc** trở lại toàn bộ danh sách.
+4. Khách có thể bấm ảnh, tên trò chơi hoặc **Xem chi tiết** để xem trang chi tiết theo ID.
+5. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Nếu chưa đăng nhập, hệ thống lưu yêu cầu tạm trong session và chuyển khách tới trang đăng nhập. Sau khi đăng nhập, hệ thống kiểm tra lại game còn tài khoản hoạt động hay không rồi mới thêm vào giỏ.
+6. Giỏ hàng được lưu trong session theo ID trò chơi và số ngày, không ghi vào database ở bước này. Thêm lại cùng trò chơi sẽ cập nhật số ngày, không tạo dòng trùng. Giá thuê được đọc lại từ database thay vì tin giá gửi từ trình duyệt.
+7. Tại trang giỏ, khách đã đăng nhập có thể cập nhật số ngày, xóa trò chơi hoặc tiếp tục sang bước xác nhận.
+
+Với dữ liệu mẫu hiện tại, bộ lọc lấy danh sách thể loại từ database, gồm Hành động - Phiêu lưu, Nhập vai (RPG), Thể thao, Kinh dị - Sinh tồn và Bắn súng (FPS / Battle Royale). Nếu admin thêm thể loại mới, thể loại đó tự xuất hiện trong bộ lọc.
 
 ### Giỏ hàng tạo đơn và thanh toán
 
-1. Trang xác nhận tính lại tổng tiền từ giá thuê hiện lưu trong database, đồng thời kiểm tra trò chơi còn tài khoản hoạt động hay không.
-2. Khi khách bấm **Tạo đơn chờ thanh toán**, hệ thống dùng transaction để chọn và khóa tài khoản phù hợp, tạo bản ghi trong `don_hang`, tạo dòng thuê trong `chi_tiet_don_hang` và chuyển tài khoản game sang `dang_thue`. Nếu có lỗi hoặc tài khoản vừa được khách khác lấy, transaction được rollback.
-3. Đơn ban đầu có trạng thái `cho_thanh_toan`. Thời gian thuê được ghi lúc tạo đơn, nhưng khi admin xác nhận thanh toán, hệ thống tính lại mốc bắt đầu và hết hạn từ thời điểm xác nhận.
-4. Thanh toán hiện chưa kết nối cổng thanh toán tự động. Admin kiểm tra việc nhận tiền bên ngoài ứng dụng rồi cập nhật trạng thái tại trang quản trị đơn hàng.
-5. Khi admin xác nhận `da_thanh_toan`, khách xem được tên đăng nhập và mật khẩu tài khoản game trong chi tiết đơn.
-6. Nếu khách hủy đơn đang chờ, hoặc admin chuyển đơn chờ sang `da_huy`, tài khoản đang được giữ sẽ được trả về `dang_hoat_dong`. Đơn đã thanh toán không thể hủy bằng thao tác hủy của khách.
-7. MySQL Event Scheduler chạy mỗi phút để chuyển tài khoản `dang_thue` đã hết thời gian sang `bao_tri`. Admin đổi mật khẩu/kiểm tra tài khoản rồi có thể đưa tài khoản về `dang_hoat_dong`.
+1. Khách đăng nhập, mở bước xác nhận và chọn `momo`, `vnpay` hoặc `chuyen_khoan`. Hệ thống tính lại tổng tiền từ giá trong `tro_choi`, đồng thời kiểm tra mỗi game vẫn còn tài khoản hoạt động. Chọn phương thức ở đây chỉ ghi nhận lựa chọn, chưa chuyển tiền qua cổng thanh toán.
+2. Khi khách bấm **Tạo đơn hàng**, hệ thống mở transaction, khóa các tài khoản khả dụng trong `tai_khoan_game` để tránh hai đơn cùng lấy một tài khoản, rồi tính tổng tiền từ giá hiện tại và số ngày thuê.
+3. Hệ thống thêm một bản ghi vào `don_hang`, gồm khách đặt (`id_nguoi_dung`), tổng tiền (`tong_tien`), phương thức (`phuong_thuc_tt`) và trạng thái ban đầu `cho_thanh_toan`. Đây là bảng lưu thông tin tổng quan của đơn.
+4. Với mỗi game được thuê, hệ thống đổi trạng thái tài khoản đã chọn trong `tai_khoan_game` từ `dang_hoat_dong` sang `dang_thue`, rồi thêm một bản ghi liên kết đơn với tài khoản vào `chi_tiet_don_hang`. Bảng chi tiết lưu `id_don_hang`, `id_tai_khoan_game`, `ngay_bat_dau` và `ngay_het_han`.
+5. Nếu mọi thao tác thành công, transaction được commit và giỏ hàng trong session được xóa. Nếu thiếu tài khoản hoặc có lỗi cơ sở dữ liệu, transaction rollback để không lưu dở đơn, chi tiết và trạng thái tài khoản.
+6. Khách thực hiện thanh toán bên ngoài ứng dụng theo phương thức đã chọn. Không có bảng thanh toán riêng được ghi ở bước này; hiện tại `ma_giao_dich` trong `don_hang` chưa được ứng dụng sử dụng và hệ thống không tự nhận kết quả từ MoMo/VNPay/ngân hàng.
+7. Admin kiểm tra tiền đã nhận bên ngoài ứng dụng, mở đơn trong trang quản trị và cập nhật trạng thái. Khi xác nhận `da_thanh_toan`, hệ thống cập nhật `don_hang.trang_thai`; đồng thời cập nhật `ngay_bat_dau` và `ngay_het_han` của các dòng liên quan trong `chi_tiet_don_hang` để thời hạn thuê bắt đầu từ lúc xác nhận. Thời lượng thuê ban đầu được giữ nguyên.
+8. Khi đơn đã `da_thanh_toan`, khách là chủ đơn mới xem được thông tin đăng nhập tài khoản game. Tài khoản trong `tai_khoan_game` vẫn ở trạng thái `dang_thue` trong suốt thời gian thuê.
+9. Nếu khách hủy đơn đang `cho_thanh_toan`, hoặc admin cập nhật đơn đang chờ sang `da_huy`, trạng thái đơn được ghi trong `don_hang.trang_thai`; các tài khoản của đơn được trả về `dang_hoat_dong` trong `tai_khoan_game`. Đơn đã thanh toán không thể hủy bằng thao tác hủy của khách.
+10. Event MySQL chạy mỗi phút, đối chiếu `chi_tiet_don_hang` với đơn `da_thanh_toan`. Khi thuê hết hạn, event đổi trạng thái tài khoản tương ứng trong `tai_khoan_game` sang `bao_tri`. Admin kiểm tra/đổi mật khẩu rồi có thể cập nhật tài khoản về `dang_hoat_dong` để cho thuê lại.
 
 ## Mô hình dữ liệu
 
@@ -106,20 +124,22 @@ Các trang quản lý hồ sơ khách hàng hiện chưa được triển khai; 
 - `chi_tiet_don_hang`: tài khoản game cụ thể trong đơn cùng thời gian bắt đầu/kết thúc thuê.
 - `danh_gia`: cấu trúc dữ liệu đánh giá game; giao diện đánh giá chưa được triển khai.
 
-Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới khi khách tạo đơn. Khi tạo đơn, dữ liệu chính thức được ghi vào `don_hang` và `chi_tiet_don_hang`.
+Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới khi khách tạo đơn. Khi tạo đơn, thông tin tổng quan và phương thức được ghi vào `don_hang`, các tài khoản cùng khoảng thời gian thuê được ghi vào `chi_tiet_don_hang`, còn trạng thái từng tài khoản nằm trong `tai_khoan_game`. Trạng thái đơn hàng không được lưu ở bảng chi tiết.
 
 ## Các file điều hướng chính
 
 - [`auth/dangNhap.php`](./auth/dangNhap.php): đăng nhập và điều hướng theo vai trò.
 - [`auth/dangKy.php`](./auth/dangKy.php): đăng ký khách hàng.
 - [`admin/index.php`](./admin/index.php): router và menu quản trị.
-- [`nguoiDung/index.php`](./nguoiDung/index.php): router và menu khách hàng.
-- [`nguoiDung/xuLy.php`](./nguoiDung/xuLy.php): xử lý POST, giỏ hàng, tạo/hủy đơn và helper đường dẫn ảnh.
+- [`nguoiDung/index.php`](./nguoiDung/index.php): router khách hàng, trang công khai, menu và helper đường dẫn ảnh.
+- [`nguoiDung/xuLy.php`](./nguoiDung/xuLy.php): xử lý POST, giỏ hàng và tạo/hủy đơn.
 
 ## Giới hạn cần lưu ý
 
 - Chưa có tích hợp thanh toán trực tuyến; admin xác nhận thanh toán thủ công.
+- Chọn MoMo, VNPay hoặc chuyển khoản chỉ ghi nhận phương thức khách chọn, chưa tự chuyển sang cổng thanh toán.
+- Giỏ hàng, tạo đơn, lịch sử đơn và hồ sơ tài khoản yêu cầu khách đăng nhập.
 - Tài khoản game đang được giữ ở trạng thái `dang_thue` ngay khi tạo đơn chờ; đơn bị hủy sẽ giải phóng lại.
 - Database hiện lưu mật khẩu đăng nhập dưới dạng văn bản thường. Đây chỉ phù hợp dữ liệu thử nghiệm; triển khai thực tế nên lưu mật khẩu website bằng `password_hash()` và xác thực bằng `password_verify()`.
 - Chi tiết đơn hiển thị mật khẩu tài khoản game cho chủ đơn sau khi thanh toán. Cần bảo vệ các thông tin này và chỉ dùng tài khoản game dành riêng cho thuê.
-- Trang hồ sơ khách hàng, đánh giá và tự động hủy đơn chờ quá hạn chưa được triển khai.
+- Giao diện đánh giá và tự động hủy đơn chờ quá hạn chưa được triển khai.

@@ -87,7 +87,7 @@ foreach ($gioHang as $idTroChoi => $soNgay) {
                 </table>
             </div>
             <p class="tong-gio">Tổng cộng: <?php echo number_format($tongTien, 0, ',', '.'); ?> đ</p>
-            <button class="nut-gio" type="submit">Cập nhật giỏ hàng</button>
+            <button class="nut-gio" style="margin: 10px 0;" type="submit">Cập nhật giỏ hàng</button>
         </form>
 
         <?php foreach ($cacMonHang as $monHang) { ?>

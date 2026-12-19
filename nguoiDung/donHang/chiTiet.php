@@ -16,6 +16,11 @@ $tenTrangThai = [
     'da_thanh_toan' => 'Đã thanh toán',
     'da_huy' => 'Đã hủy'
 ];
+$tenPhuongThuc = [
+    'momo' => 'MoMo',
+    'vnpay' => 'VNPay',
+    'chuyen_khoan' => 'Chuyển khoản'
+];
 ?>
 <style>
     .chi-tiet-don-nguoi-dung { max-width: 950px; margin: 32px auto; padding: 24px; border: 2px solid #2ec4b6; background: #10172a; color: #f1faee; box-shadow: 5px 5px 0 #070b16; }
@@ -43,7 +48,7 @@ $tenTrangThai = [
         <section class="thong-tin-don-nguoi-dung">
             <strong>Ngày tạo:</strong> <?php echo htmlspecialchars($donHang['thoi_gian'], ENT_QUOTES, 'UTF-8'); ?><br>
             <strong>Trạng thái:</strong> <?php echo htmlspecialchars($tenTrangThai[$donHang['trang_thai']] ?? $donHang['trang_thai'], ENT_QUOTES, 'UTF-8'); ?><br>
-            <strong>Phương thức thanh toán:</strong> <?php echo htmlspecialchars($donHang['phuong_thuc_tt'] ?: 'Chưa chọn', ENT_QUOTES, 'UTF-8'); ?><br>
+            <strong>Phương thức thanh toán:</strong> <?php echo htmlspecialchars($tenPhuongThuc[$donHang['phuong_thuc_tt']] ?? 'Chưa chọn', ENT_QUOTES, 'UTF-8'); ?><br>
             <strong>Mã giao dịch:</strong> <?php echo htmlspecialchars($donHang['ma_giao_dich'] ?: 'Chưa có', ENT_QUOTES, 'UTF-8'); ?><br>
             <strong>Tổng tiền:</strong> <?php echo number_format((float) $donHang['tong_tien'], 0, ',', '.'); ?> đ
         </section>

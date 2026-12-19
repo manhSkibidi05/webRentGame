@@ -15,6 +15,11 @@ $tenTrangThai = [
     'da_thanh_toan' => 'Đã thanh toán',
     'da_huy' => 'Đã hủy'
 ];
+$tenPhuongThuc = [
+    'momo' => 'MoMo',
+    'vnpay' => 'VNPay',
+    'chuyen_khoan' => 'Chuyển khoản'
+];
 ?>
 <style>
     .khung-don-hang { max-width: 1100px; margin: 32px auto; padding: 24px; border: 2px solid #2ec4b6; background: #10172a; color: #f1faee; box-shadow: 5px 5px 0 #070b16; }
@@ -49,7 +54,7 @@ $tenTrangThai = [
                             <td>#<?php echo (int) $donHang['id']; ?></td>
                             <td><?php echo htmlspecialchars($donHang['thoi_gian'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?php echo htmlspecialchars($tenTrangThai[$donHang['trang_thai']] ?? $donHang['trang_thai'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars($donHang['phuong_thuc_tt'] ?: 'Chưa chọn', ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars($tenPhuongThuc[$donHang['phuong_thuc_tt']] ?? 'Chưa chọn', ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?php echo number_format((float) $donHang['tong_tien'], 0, ',', '.'); ?> đ</td>
                             <td>
                                 <a class="nut-xem-don" href="index.php?page_layout=chiTietDonHang.php&id=<?php echo (int) $donHang['id']; ?>">Chi tiết</a>

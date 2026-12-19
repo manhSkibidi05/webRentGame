@@ -1,23 +1,39 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['username'])) {
-    header("Location: ../auth/dangNhap.php");
-    exit();
+include '../config/connect.php';
+
+function duongDanAnhTroChoi($duongDan)
+{
+    $duongDan = trim((string) $duongDan);
+    if ($duongDan === '') {
+        return '';
+    }
+
+    if (preg_match('/^https?:\/\//i', $duongDan)) {
+        return $duongDan;
+    }
+
+    $tenTep = basename(str_replace('\\', '/', $duongDan));
+    if ($tenTep === '' || $tenTep === '.' || $tenTep === '..') {
+        return '';
+    }
+
+    return '../admin/troChoi/images/' . rawurlencode($tenTep);
 }
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['csrf_token'];
 
 if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
     header("Location: ../admin/index.php");
     exit();
 }
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'khach_hang') {
-    header("Location: ../auth/dangNhap.php");
-    exit();
-}
-
-include '../config/connect.php';
-include 'xuLy.php';
+$isLoggedIn = isset($_SESSION['username'], $_SESSION['role'])
+    && $_SESSION['role'] === 'khach_hang';
 
 $cacMuc = [
     'trangChu.php' => 'Trang chủ',
@@ -28,7 +44,7 @@ $cacMuc = [
 ];
 
 $trangHienTai = $_GET['page_layout'] ?? 'trangChu.php';
-if (!in_array($trangHienTai, [
+$cacTrangHopLe = [
     'trangChu.php',
     'troChoi.php',
     'chiTietTroChoi.php',
@@ -38,8 +54,45 @@ if (!in_array($trangHienTai, [
     'chiTietDonHang.php',
     'taiKhoan.php',
     'capNhatTaiKhoan.php'
-], true)) {
+];
+if (!in_array($trangHienTai, $cacTrangHopLe, true)) {
     $trangHienTai = 'trangChu.php';
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLoggedIn) {
+    $action = $_POST['action'] ?? '';
+    $idTroChoi = isset($_POST['id_tro_choi']) ? (int) $_POST['id_tro_choi'] : 0;
+    $soNgay = isset($_POST['so_ngay']) ? (int) $_POST['so_ngay'] : 0;
+    $tokenHopLe = isset($_POST['csrf_token'])
+        && hash_equals($csrfToken, $_POST['csrf_token']);
+
+    if ($tokenHopLe && $action === 'them_vao_gio' && $idTroChoi > 0 && $soNgay >= 1 && $soNgay <= 30) {
+        $_SESSION['them_gio_sau_dang_nhap'] = [
+            'id_tro_choi' => $idTroChoi,
+            'so_ngay' => $soNgay
+        ];
+        $_SESSION['trang_sau_dang_nhap'] = 'gioHang.php';
+        header("Location: ../auth/dangNhap.php");
+        exit();
+    }
+
+    $_SESSION['thong_bao_nguoi_dung'] = 'Vui lòng đăng nhập để tiếp tục thao tác.';
+    header("Location: ../auth/dangNhap.php");
+    exit();
+}
+
+$cacTrangCongKhai = ['trangChu.php', 'troChoi.php', 'chiTietTroChoi.php'];
+if (!$isLoggedIn && !in_array($trangHienTai, $cacTrangCongKhai, true)) {
+    $_SESSION['trang_sau_dang_nhap'] = $trangHienTai;
+    header("Location: ../auth/dangNhap.php");
+    exit();
+}
+
+if ($isLoggedIn) {
+    include 'xuLy.php';
+} else {
+    $thongBaoNguoiDung = $_SESSION['thong_bao_nguoi_dung'] ?? '';
+    unset($_SESSION['thong_bao_nguoi_dung']);
 }
 
 $mucDangChon = [
@@ -511,6 +564,7 @@ $mucHienTai = $mucDangChon[$trangHienTai] ?? $trangHienTai;
     <nav>
         <ul>
             <?php foreach ($cacMuc as $maTrang => $tenMuc) { ?>
+                <?php if (!$isLoggedIn && !in_array($maTrang, ['trangChu.php', 'troChoi.php'], true)) { continue; } ?>
                 <li>
                     <a
                         href="index.php?page_layout=<?php echo urlencode($maTrang); ?>"
@@ -520,12 +574,19 @@ $mucHienTai = $mucDangChon[$trangHienTai] ?? $trangHienTai;
                 </li>
             <?php } ?>
         </ul>
-        <div class="thong-tin-nguoi-dung">
-            <span class="ten-nguoi-dung">
-                Xin chào, <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>
-            </span>
-            <a class="dang-xuat" href="../auth/dangXuat.php">Đăng xuất</a>
-        </div>
+        <?php if ($isLoggedIn) { ?>
+            <div class="thong-tin-nguoi-dung">
+                <span class="ten-nguoi-dung">
+                    Xin chào, <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>
+                </span>
+                <a class="dang-xuat" href="../auth/dangXuat.php">Đăng xuất</a>
+            </div>
+        <?php } else { ?>
+            <div class="thong-tin-nguoi-dung">
+                <a class="dang-xuat" href="../auth/dangNhap.php">Đăng nhập</a>
+                <a class="dang-xuat" href="../auth/dangKy.php">Đăng ký</a>
+            </div>
+        <?php } ?>
     </nav>
 
     <?php if ($thongBaoNguoiDung !== '') { ?>

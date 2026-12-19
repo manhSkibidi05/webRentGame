@@ -65,7 +65,9 @@ $stmt->close();
                         <input type="hidden" name="id_tro_choi" value="<?php echo (int) $troChoi['id']; ?>">
                         <label for="so_ngay">Số ngày thuê:</label>
                         <input class="so-ngay-chi-tiet" id="so_ngay" type="number" name="so_ngay" value="1" min="1" max="30" required>
-                        <button class="nut-them-gio-chi-tiet" type="submit">Thêm vào giỏ hàng</button>
+                        <button class="nut-them-gio-chi-tiet" type="submit">
+                            <?php echo $isLoggedIn ? 'Thêm vào giỏ hàng' : 'Đăng nhập để thêm vào giỏ'; ?>
+                        </button>
                     </form>
                 <?php } else { ?>
                     <p class="het-hang-chi-tiet">Hiện trò chơi đã hết tài khoản cho thuê.</p>
