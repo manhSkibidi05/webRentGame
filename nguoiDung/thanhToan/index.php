@@ -37,6 +37,10 @@ foreach ($cacMonHang as $monHang) {
     .dong-thanh-toan { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #30363d; }
     .tong-thanh-toan { color: #ffd166; font-size: 20px; font-weight: bold; text-align: right; }
     .ghi-chu-thanh-toan { padding: 12px; border-left: 3px solid #ffd166; background: #161b22; color: #d7e1d9; line-height: 1.6; }
+    .chon-phuong-thuc { margin: 20px 0; padding: 14px; border: 1px solid #30363d; background: #0b1020; }
+    .chon-phuong-thuc legend { padding: 0 6px; color: #ffd166; font-weight: bold; }
+    .chon-phuong-thuc label { display: block; margin: 10px 0; color: #f1faee; }
+    .chon-phuong-thuc input { margin-right: 8px; accent-color: #e63946; }
     .nut-xac-nhan { padding: 10px 14px; border: 2px solid #e63946; background: #e63946; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
     .nut-xac-nhan:hover { background: #c92f3b; }
     .link-gio-hang { display: inline-block; margin-right: 10px; color: #2ec4b6; }
@@ -69,9 +73,14 @@ foreach ($cacMonHang as $monHang) {
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="trang_quay_lai" value="thanhToan.php">
                 <input type="hidden" name="action" value="tao_don">
-                <input type="hidden" name="phuong_thuc_tt" value="chuyen_khoan">
+                <fieldset class="chon-phuong-thuc">
+                    <legend>Chọn phương thức thanh toán</legend>
+                    <label><input type="radio" name="phuong_thuc_tt" value="momo" required> MoMo</label>
+                    <label><input type="radio" name="phuong_thuc_tt" value="vnpay" required> VNPay</label>
+                    <label><input type="radio" name="phuong_thuc_tt" value="chuyen_khoan" required> Chuyển khoản</label>
+                </fieldset>
                 <a class="link-gio-hang" href="index.php?page_layout=gioHang.php">Quay lại giỏ hàng</a>
-                <button class="nut-xac-nhan" type="submit">Tạo đơn chờ thanh toán</button>
+                <button class="nut-xac-nhan" type="submit">Tạo đơn hàng</button>
             </form>
         <?php } else { ?>
             <p class="thanh-toan-loi">Có trò chơi đã hết tài khoản. Vui lòng quay lại giỏ hàng để cập nhật.</p>
