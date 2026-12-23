@@ -81,25 +81,9 @@ CREATE TABLE chi_tiet_don_hang (
     FOREIGN KEY (id_tai_khoan_game) REFERENCES tai_khoan_game (id)
 );
 
--- ---------------------------------------------------------------------
--- 7. DANH_GIA: sao + bình luận của khách cho từng game
---    Mỗi người chỉ đánh giá 1 lần cho mỗi game.
--- ---------------------------------------------------------------------
-CREATE TABLE danh_gia (
-    id             INT AUTO_INCREMENT PRIMARY KEY,
-    id_nguoi_dung  INT NOT NULL,
-    id_tro_choi    INT NOT NULL,
-    so_sao         TINYINT NOT NULL,
-    binh_luan      TEXT NULL,
-    thoi_gian      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_danh_gia_so_sao CHECK (so_sao BETWEEN 1 AND 5),
-    UNIQUE KEY uq_danh_gia_nguoi_dung_game (id_nguoi_dung, id_tro_choi),
-    FOREIGN KEY (id_nguoi_dung) REFERENCES nguoi_dung (id),
-    FOREIGN KEY (id_tro_choi) REFERENCES tro_choi (id)
-);
 
 -- ---------------------------------------------------------------------
--- 8. SỰ KIỆN: tự động cập nhật trạng thái tài khoản game khi hết hạn thuê
+-- 7. SỰ KIỆN: tự động cập nhật trạng thái tài khoản game khi hết hạn thuê
 -- ---------------------------------------------------------------------
 SET GLOBAL event_scheduler = ON;
 

@@ -95,11 +95,30 @@ web-rent-game/
 2. Danh sách lấy thông tin trò chơi từ `tro_choi`, tên thể loại từ `the_loai` và đếm số tài khoản `dang_hoat_dong` tương ứng trong `tai_khoan_game`.
 3. Khách có thể nhập một phần tên game và/hoặc chọn thể loại rồi bấm **Tìm trò chơi**. Hai điều kiện được kết hợp; **Xóa bộ lọc** trở lại toàn bộ danh sách.
 4. Khách có thể bấm ảnh, tên trò chơi hoặc **Xem chi tiết** để xem trang chi tiết theo ID.
-5. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Nếu chưa đăng nhập, hệ thống lưu yêu cầu tạm trong session và chuyển khách tới trang đăng nhập. Sau khi đăng nhập, hệ thống kiểm tra lại game còn tài khoản hoạt động hay không rồi mới thêm vào giỏ.
+5. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Nếu chưa đăng nhập, hệ thống lưu yêu cầu tạm trong session và chuyển khách tới trang đăng nhập. Sau khi đăng nhập, hệ thống kiểm tra lại game còn tài khoản hoạt động hay không rồi mới thêm vào giỏ.55 .
 6. Giỏ hàng được lưu trong session theo ID trò chơi và số ngày, không ghi vào database ở bước này. Thêm lại cùng trò chơi sẽ cập nhật số ngày, không tạo dòng trùng. Giá thuê được đọc lại từ database thay vì tin giá gửi từ trình duyệt.
 7. Tại trang giỏ, khách đã đăng nhập có thể cập nhật số ngày, xóa trò chơi hoặc tiếp tục sang bước xác nhận.
 
-Với dữ liệu mẫu hiện tại, bộ lọc lấy danh sách thể loại từ database, gồm Hành động - Phiêu lưu, Nhập vai (RPG), Thể thao, Kinh dị - Sinh tồn và Bắn súng (FPS / Battle Royale). Nếu admin thêm thể loại mới, thể loại đó tự xuất hiện trong bộ lọc.
+### Cơ chế lọc và tìm kiếm game
+
+1. Danh sách thể loại trong ô chọn được truy vấn từ bảng `the_loai`, nên thể loại mới do admin thêm sẽ tự xuất hiện.
+2. Khi khách nhập từ khóa hoặc chọn thể loại rồi bấm **Tìm trò chơi**, biểu mẫu gửi các giá trị `tu_khoa` và `the_loai` lên URL bằng phương thức `GET`. Vì vậy bộ lọc có thể được tải lại hoặc chia sẻ qua URL.
+3. Trang danh sách đọc các giá trị đó: từ khóa được bỏ khoảng trắng ở hai đầu; ID thể loại chỉ được nhận nếu là số hợp lệ. ID `0` nghĩa là không giới hạn thể loại.
+4. PHP dùng câu lệnh SQL có tham số để tìm trong bảng `tro_choi`, nối với `the_loai` để lấy tên thể loại. Nếu có từ khóa, điều kiện `LIKE` với `%từ_khóa%` tìm phần tên game có chứa chuỗi đã nhập; nếu có thể loại, điều kiện ID thể loại cũng được áp dụng. Khi cùng có cả hai, game phải thỏa mãn cả hai điều kiện.
+5. Kết quả được sắp xếp theo tên trò chơi. Bộ lọc chỉ thay đổi danh sách hiển thị, không sửa dữ liệu database hay nội dung giỏ hàng. Nút **Xóa bộ lọc** mở lại trang danh sách mà không truyền từ khóa và thể loại.
+
+Với dữ liệu mẫu hiện tại, các thể loại được lấy từ database gồm Hành động - Phiêu lưu, Nhập vai (RPG), Thể thao, Kinh dị - Sinh tồn và Bắn súng (FPS / Battle Royale).
+
+### Cơ chế giỏ hàng lưu trong session
+
+1. PHP tạo một session cho trình duyệt và gắn với một mã session (thường được giữ trong cookie). Dữ liệu giỏ nằm phía máy chủ trong `$_SESSION`; trình duyệt chỉ gửi mã session để PHP tìm lại dữ liệu tương ứng, không gửi toàn bộ giỏ hàng làm nguồn dữ liệu đáng tin cậy.
+2. Giỏ được lưu dưới khóa `$_SESSION['gio_hang']` dưới dạng mảng kết hợp: khóa là ID trò chơi, giá trị là số ngày thuê. Ví dụ: `[2 => 3, 5 => 1]` nghĩa là game ID 2 thuê 3 ngày và game ID 5 thuê 1 ngày. Giỏ chỉ thuộc session hiện tại, không phải bảng trong MySQL.
+3. Khi thêm game, server kiểm tra ID, số ngày (1–30) và sự tồn tại của ít nhất một tài khoản game ở trạng thái `dang_hoat_dong`, rồi ghi/cập nhật cặp ID–số ngày trong session. Thêm lại cùng một game thay số ngày của mục đó thay vì tạo mục trùng.
+4. Khách chưa đăng nhập vẫn có thể xem game. Nếu bấm thêm giỏ, hệ thống tạm giữ ID game và số ngày trong session, chuyển tới trang đăng nhập, rồi kiểm tra lại khả dụng sau khi đăng nhập trước khi đưa game vào `gio_hang`. Các trang giỏ và thanh toán yêu cầu đăng nhập.
+5. Khi xem giỏ, ứng dụng dùng ID trong session để truy vấn lại tên game, giá thuê và số lượng tài khoản còn hoạt động từ database. Thành tiền được tính từ giá hiện tại nhân số ngày; giá không được lưu trong session nên thay đổi giá trong database sẽ được phản ánh khi tải lại giỏ.
+6. Các thao tác cập nhật số ngày và xóa game sửa mảng session rồi lưu lại vào `$_SESSION['gio_hang']`. Nếu trò chơi không còn tồn tại, mục đó được bỏ khỏi giỏ. Nếu game hết tài khoản sau khi thêm, giỏ vẫn hiển thị cảnh báo và không cho tiếp tục thanh toán cho tới khi khách xử lý mục đó.
+7. Khi tạo đơn thành công, dữ liệu đơn và chi tiết thuê được commit vào database rồi khóa `gio_hang` trong session bị xóa. Nếu tạo đơn thất bại và transaction rollback, giỏ không bị xóa để khách có thể thử lại.
+8. Session không đồng bộ giữa các trình duyệt/thiết bị. Thời gian tồn tại phụ thuộc cấu hình PHP và cách session được dọn; không nên xem session như nơi lưu đơn hàng lâu dài. Sau khi tạo đơn, thông tin chính thức được lưu trong các bảng `don_hang` và `chi_tiet_don_hang`.
 
 ### Giỏ hàng tạo đơn và thanh toán
 
@@ -124,7 +143,7 @@ Với dữ liệu mẫu hiện tại, bộ lọc lấy danh sách thể loại t
 - `chi_tiet_don_hang`: tài khoản game cụ thể trong đơn cùng thời gian bắt đầu/kết thúc thuê.
 - `danh_gia`: cấu trúc dữ liệu đánh giá game; giao diện đánh giá chưa được triển khai.
 
-Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới khi khách tạo đơn. Khi tạo đơn, thông tin tổng quan và phương thức được ghi vào `don_hang`, các tài khoản cùng khoảng thời gian thuê được ghi vào `chi_tiet_don_hang`, còn trạng thái từng tài khoản nằm trong `tai_khoan_game`. Trạng thái đơn hàng không được lưu ở bảng chi tiết.
+Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới khi khách tạo đơn. Cơ chế lưu giỏ và lọc game được mô tả ở các mục trên. Khi tạo đơn, thông tin tổng quan và phương thức được ghi vào `don_hang`, các tài khoản cùng khoảng thời gian thuê được ghi vào `chi_tiet_don_hang`, còn trạng thái từng tài khoản nằm trong `tai_khoan_game`. Trạng thái đơn hàng không được lưu ở bảng chi tiết.
 
 ## Các file điều hướng chính
 
