@@ -32,6 +32,7 @@ Web Rent Game là ứng dụng PHP và MySQL cho phép quản trị viên quản
 web-rent-game/
 ├── admin/                 # Trang và chức năng quản trị
 │   ├── danhmuc/           # Quản lý thể loại
+│   ├── danhGia/           # Quản lý đánh giá game
 │   ├── donHang/           # Quản lý đơn hàng
 │   ├── taiKhoan/          # Quản lý người dùng
 │   ├── taiKhoanGame/      # Quản lý tài khoản game cho thuê
@@ -64,6 +65,7 @@ web-rent-game/
 - Tạo đơn thuê, xem lịch sử và chi tiết đơn.
 - Chọn MoMo, VNPay hoặc chuyển khoản khi tạo đơn.
 - Hủy đơn khi đơn vẫn đang chờ thanh toán.
+- Xem và gửi đánh giá game đã thuê sau khi đơn được thanh toán.
 - Xem thông tin đăng nhập tài khoản game sau khi đơn đã được admin xác nhận thanh toán.
 - Xem và cập nhật họ tên, tên tài khoản, email, ngày sinh; có thể đổi mật khẩu.
 
@@ -76,6 +78,7 @@ web-rent-game/
 - Quản lý tài khoản game trong kho: thêm, xem, sửa trạng thái hoặc xóa.
 - Xem đơn hàng và chi tiết đơn.
 - Xác nhận đơn chờ thanh toán thành đã thanh toán hoặc hủy đơn.
+- Xem danh sách và xóa đánh giá của khách hàng.
 
 ## Các luồng chức năng quan trọng
 
@@ -95,7 +98,7 @@ web-rent-game/
 2. Danh sách lấy thông tin trò chơi từ `tro_choi`, tên thể loại từ `the_loai` và đếm số tài khoản `dang_hoat_dong` tương ứng trong `tai_khoan_game`.
 3. Khách có thể nhập một phần tên game và/hoặc chọn thể loại rồi bấm **Tìm trò chơi**. Hai điều kiện được kết hợp; **Xóa bộ lọc** trở lại toàn bộ danh sách.
 4. Khách có thể bấm ảnh, tên trò chơi hoặc **Xem chi tiết** để xem trang chi tiết theo ID.
-5. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Nếu chưa đăng nhập, hệ thống lưu yêu cầu tạm trong session và chuyển khách tới trang đăng nhập. Sau khi đăng nhập, hệ thống kiểm tra lại game còn tài khoản hoạt động hay không rồi mới thêm vào giỏ.55 .
+5. Chọn số ngày thuê (1–30) và bấm **Thêm vào giỏ**. Nếu chưa đăng nhập, hệ thống lưu yêu cầu tạm trong session và chuyển khách tới trang đăng nhập. Sau khi đăng nhập, hệ thống kiểm tra lại game còn tài khoản hoạt động hay không rồi mới thêm vào giỏ.
 6. Giỏ hàng được lưu trong session theo ID trò chơi và số ngày, không ghi vào database ở bước này. Thêm lại cùng trò chơi sẽ cập nhật số ngày, không tạo dòng trùng. Giá thuê được đọc lại từ database thay vì tin giá gửi từ trình duyệt.
 7. Tại trang giỏ, khách đã đăng nhập có thể cập nhật số ngày, xóa trò chơi hoặc tiếp tục sang bước xác nhận.
 
@@ -108,6 +111,14 @@ web-rent-game/
 5. Kết quả được sắp xếp theo tên trò chơi. Bộ lọc chỉ thay đổi danh sách hiển thị, không sửa dữ liệu database hay nội dung giỏ hàng. Nút **Xóa bộ lọc** mở lại trang danh sách mà không truyền từ khóa và thể loại.
 
 Với dữ liệu mẫu hiện tại, các thể loại được lấy từ database gồm Hành động - Phiêu lưu, Nhập vai (RPG), Thể thao, Kinh dị - Sinh tồn và Bắn súng (FPS / Battle Royale).
+
+### Khách gửi đánh giá và Admin quản lý
+
+1. Danh sách đánh giá và điểm trung bình được hiển thị trên trang chi tiết game; khách có thể xem mà chưa cần đăng nhập.
+2. Để gửi đánh giá, khách phải đăng nhập và có ít nhất một đơn chứa game đó ở trạng thái `da_thanh_toan`. Đơn chờ thanh toán hoặc đã hủy không đủ điều kiện.
+3. Khách chọn từ 1 đến 5 sao và nhập nội dung. Server kiểm tra dữ liệu, xác nhận lại lịch sử đơn đã thanh toán rồi lưu đánh giá vào bảng `danh_gia` với ID khách, ID game, số sao, bình luận và thời gian.
+4. Mỗi khách chỉ được có một đánh giá cho mỗi game. Ràng buộc duy nhất trên cặp `(id_nguoi_dung, id_tro_choi)` trong database ngăn đánh giá trùng; giao diện cũng báo nếu khách đã đánh giá.
+5. Admin mở mục **Đánh giá** để xem game, khách gửi, số sao, nội dung và thời gian. Admin có thể xóa đánh giá không phù hợp; xóa khỏi bảng `danh_gia` cũng làm đánh giá đó biến mất khỏi trang chi tiết game.
 
 ### Cơ chế giỏ hàng lưu trong session
 
@@ -141,7 +152,7 @@ Với dữ liệu mẫu hiện tại, các thể loại được lấy từ data
 - `tai_khoan_game`: thông tin đăng nhập game được cho thuê và trạng thái (`dang_hoat_dong`, `dang_thue`, `bao_tri`).
 - `don_hang`: khách đặt thuê, tổng tiền, phương thức và trạng thái (`cho_thanh_toan`, `da_thanh_toan`, `da_huy`).
 - `chi_tiet_don_hang`: tài khoản game cụ thể trong đơn cùng thời gian bắt đầu/kết thúc thuê.
-- `danh_gia`: cấu trúc dữ liệu đánh giá game; giao diện đánh giá chưa được triển khai.
+- `danh_gia`: đánh giá game gồm khách gửi, game, số sao, bình luận và thời gian; mỗi khách chỉ đánh giá một lần cho mỗi game.
 
 Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới khi khách tạo đơn. Cơ chế lưu giỏ và lọc game được mô tả ở các mục trên. Khi tạo đơn, thông tin tổng quan và phương thức được ghi vào `don_hang`, các tài khoản cùng khoảng thời gian thuê được ghi vào `chi_tiet_don_hang`, còn trạng thái từng tài khoản nằm trong `tai_khoan_game`. Trạng thái đơn hàng không được lưu ở bảng chi tiết.
 
@@ -161,4 +172,5 @@ Giỏ hàng chưa lưu vào database: nó thuộc session của khách cho tới
 - Tài khoản game đang được giữ ở trạng thái `dang_thue` ngay khi tạo đơn chờ; đơn bị hủy sẽ giải phóng lại.
 - Database hiện lưu mật khẩu đăng nhập dưới dạng văn bản thường. Đây chỉ phù hợp dữ liệu thử nghiệm; triển khai thực tế nên lưu mật khẩu website bằng `password_hash()` và xác thực bằng `password_verify()`.
 - Chi tiết đơn hiển thị mật khẩu tài khoản game cho chủ đơn sau khi thanh toán. Cần bảo vệ các thông tin này và chỉ dùng tài khoản game dành riêng cho thuê.
-- Giao diện đánh giá và tự động hủy đơn chờ quá hạn chưa được triển khai.
+- Chưa có chức năng sửa đánh giá của khách hoặc ẩn đánh giá tạm thời; Admin có thể xóa đánh giá.
+- Tự động hủy đơn chờ quá hạn chưa được triển khai.

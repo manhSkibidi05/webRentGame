@@ -2,12 +2,20 @@
     session_start();
     include '../config/connect.php';
 
-    if (!isset($_SESSION['username'])) {
+    if (!isset($_SESSION['username']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
         header("Location: ../auth/dangNhap.php");
         exit();
     }
 
+    if (empty($_SESSION['csrf_admin_token'])) {
+        $_SESSION['csrf_admin_token'] = bin2hex(random_bytes(32));
+    }
+
     $pageLayout = $_GET['page_layout'] ?? 'trangChu.php';
+    if ($pageLayout === 'xoaDanhGia.php') {
+        include './danhGia/xoa.php';
+        exit();
+    }
 
     $navActive = [
         'trangChu.php' => 'Trang chủ',
@@ -29,7 +37,9 @@
         'xoaTaiKhoanGame.php' => 'Tài khoản game',
         'donHang.php' => 'Đơn hàng',
         'chiTietDonHang.php' => 'Đơn hàng',
-        'capNhatDonHang.php' => 'Đơn hàng'
+        'capNhatDonHang.php' => 'Đơn hàng',
+        'danhGia.php' => 'Đánh giá',
+        'xoaDanhGia.php' => 'Đánh giá'
     ];
 
     $activeLabel = $navActive[$pageLayout] ?? 'Trang chủ';
@@ -110,6 +120,7 @@
             <li><a class="<?php echo $activeLabel === 'Trò Chơi' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Trò Chơi' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=troChoi.php">Trò Chơi</a></li>
             <li><a class="<?php echo $activeLabel === 'Tài khoản game' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Tài khoản game' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=taiKhoanGame.php">Tài khoản game</a></li>
             <li><a class="<?php echo $activeLabel === 'Đơn hàng' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Đơn hàng' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=donHang.php">Đơn hàng</a></li>
+            <li><a class="<?php echo $activeLabel === 'Đánh giá' ? 'active' : ''; ?>" <?php echo $activeLabel === 'Đánh giá' ? 'aria-current="page"' : ''; ?> href="index.php?page_layout=danhGia.php">Đánh giá</a></li>
         </ul>
         <a class="btn-logout" href="../auth/dangXuat.php">Đăng xuất</a>
     </nav>
@@ -179,6 +190,10 @@
                     break;
                 case 'capNhatDonHang.php':
                     include './donHang/capNhat.php';
+                    break;
+                // đánh giá
+                case 'danhGia.php':
+                    include './danhGia/index.php';
                     break;
                 default:
                     include 'trangChu.php';

@@ -25,19 +25,23 @@ $thongBaoNguoiDung = $_SESSION['thong_bao_nguoi_dung'] ?? '';
 unset($_SESSION['thong_bao_nguoi_dung']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
     $trangQuayLai = $_POST['trang_quay_lai'] ?? 'gioHang.php';
-    $trangHopLe = ['troChoi.php', 'gioHang.php', 'thanhToan.php', 'donHang.php', 'chiTietDonHang.php', 'taiKhoan.php', 'capNhatTaiKhoan.php'];
+    $trangHopLe = ['troChoi.php', 'chiTietTroChoi.php', 'gioHang.php', 'thanhToan.php', 'donHang.php', 'chiTietDonHang.php', 'taiKhoan.php', 'capNhatTaiKhoan.php'];
     if (!in_array($trangQuayLai, $trangHopLe, true)) {
         $trangQuayLai = 'gioHang.php';
     }
 
-    if (!isset($_POST['csrf_token']) || !hash_equals($csrfToken, $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !is_string($_POST['csrf_token']) || !hash_equals($csrfToken, $_POST['csrf_token'])) {
         $_SESSION['thong_bao_nguoi_dung'] = 'Yêu cầu không hợp lệ. Vui lòng thử lại.';
+        if ($action === 'gui_danh_gia' && isset($_POST['id_tro_choi']) && (int) $_POST['id_tro_choi'] > 0) {
+            header("Location: index.php?page_layout=chiTietTroChoi.php&id=" . (int) $_POST['id_tro_choi']);
+            exit();
+        }
         header("Location: index.php?page_layout=" . urlencode($trangQuayLai));
         exit();
     }
 
-    $action = $_POST['action'] ?? '';
     $gioHang = $_SESSION['gio_hang'] ?? [];
     $thongBao = '';
     $trangChuyenDen = $trangQuayLai;
@@ -162,6 +166,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: index.php?page_layout=taiKhoan.php");
             exit();
         }
+    } elseif ($action === 'gui_danh_gia') {
+        $idInput = $_POST['id_tro_choi'] ?? '';
+        $idTroChoi = is_scalar($idInput) && ctype_digit((string) $idInput) ? (int) $idInput : 0;
+        $soSaoInput = $_POST['so_sao'] ?? '';
+        $soSao = is_scalar($soSaoInput) ? filter_var($soSaoInput, FILTER_VALIDATE_INT) : false;
+        $binhLuanInput = $_POST['binh_luan'] ?? '';
+        $binhLuan = is_string($binhLuanInput) ? trim($binhLuanInput) : '';
+        $soKyTuBinhLuan = preg_match_all('/./us', $binhLuan);
+
+        if ($idTroChoi < 1 || $soSao === false || $soSao < 1 || $soSao > 5
+            || $binhLuan === '' || $soKyTuBinhLuan === false || $soKyTuBinhLuan > 5000) {
+            $thongBao = 'Vui lòng chọn từ 1 đến 5 sao và nhập nội dung đánh giá không quá 5000 ký tự.';
+        } else {
+            $idNguoiDung = (int) $_SESSION['id'];
+            $stmt = $conn->prepare(
+                "SELECT COUNT(*) AS so_luot
+                 FROM chi_tiet_don_hang ct
+                 JOIN tai_khoan_game tk ON tk.id = ct.id_tai_khoan_game
+                 JOIN don_hang dh ON dh.id = ct.id_don_hang
+                 WHERE dh.id_nguoi_dung = ?
+                   AND dh.trang_thai = 'da_thanh_toan'
+                   AND tk.id_tro_choi = ?"
+            );
+            $stmt->bind_param("ii", $idNguoiDung, $idTroChoi);
+            $stmt->execute();
+            $daThueGame = (int) $stmt->get_result()->fetch_assoc()['so_luot'] > 0;
+            $stmt->close();
+
+            if (!$daThueGame) {
+                $thongBao = 'Bạn cần có đơn đã thanh toán của trò chơi này mới được đánh giá.';
+            } else {
+                $stmt = $conn->prepare(
+                    "SELECT id FROM danh_gia
+                     WHERE id_nguoi_dung = ? AND id_tro_choi = ?
+                     LIMIT 1"
+                );
+                $stmt->bind_param("ii", $idNguoiDung, $idTroChoi);
+                $stmt->execute();
+                $daDanhGia = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+
+                if ($daDanhGia) {
+                    $thongBao = 'Bạn đã đánh giá trò chơi này rồi.';
+                } else {
+                    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+                    try {
+                        $stmt = $conn->prepare(
+                            "INSERT INTO danh_gia (id_nguoi_dung, id_tro_choi, so_sao, binh_luan)
+                             VALUES (?, ?, ?, ?)"
+                        );
+                        $stmt->bind_param("iiis", $idNguoiDung, $idTroChoi, $soSao, $binhLuan);
+                        $stmt->execute();
+                        $stmt->close();
+                        $thongBao = 'Đã gửi đánh giá của bạn.';
+                    } catch (mysqli_sql_exception $loi) {
+                        if ($loi->getCode() === 1062) {
+                            $thongBao = 'Bạn đã đánh giá trò chơi này rồi.';
+                        } else {
+                            error_log('Lỗi gửi đánh giá: ' . $loi->getMessage());
+                            $thongBao = 'Không thể gửi đánh giá lúc này. Vui lòng thử lại sau.';
+                        }
+                    }
+                }
+            }
+        }
+
+        $_SESSION['thong_bao_nguoi_dung'] = $thongBao;
+        header("Location: index.php?page_layout=chiTietTroChoi.php&id=" . $idTroChoi);
+        exit();
     } elseif ($action === 'tao_don') {
         $trangChuyenDen = 'thanhToan.php';
         $phuongThuc = $_POST['phuong_thuc_tt'] ?? '';
